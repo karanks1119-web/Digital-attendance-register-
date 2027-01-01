@@ -84,6 +84,7 @@
         <button id="btnOpenBulkAdd" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow transition">Bulk Add</button>
         <button id="btnOpenNotice" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">Notice</button>
         <button id="btnPromoteClass" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-[#01224e] text-xs font-extrabold shadow transition">Promote</button>
+        <button id="btnSessionModal" type="button" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold shadow transition whitespace-nowrap" title="Switch or Create Academic Session">Session: <span id="hdrSessionLabel">2026–27</span></button>
         <button id="btnDarkModeToggle" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition" title="Toggle Dark Mode">Dark</button>
         <button id="btnBackupJson" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Backup JSON</button>
         <div id="hdrDateBar" class="inline-flex items-center rounded-lg bg-white/15 border border-white/20 overflow-hidden shrink-0">
@@ -403,7 +404,7 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-card">
         <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
           <h2 id="monthlyHeading" class="text-sm sm:text-base font-bold text-navy">Monthly Attendance Report</h2>
-          <div class="flex flex-wrap items-center gap-2"><button id="btnPrintMonthlyRegister" type="button" class="px-3 py-1.5 rounded-lg bg-[#01224e] hover:bg-blue-900 text-white text-xs font-bold shadow-sm transition no-print">Print Monthly Register (A4)</button><button id="btnPrintContactSheet" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition no-print">Print Contact Sheet (A4)</button><span class="text-[11px] text-slate-500 font-semibold">Click any row for Calendar &amp; Full Log</span></div>
+          <div class="flex flex-wrap items-center gap-2"><button id="btnBulkMonthlyPrint" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-[#01224e] text-xs font-extrabold shadow-sm transition no-print">Bulk Monthly PDF (A4)</button><button id="btnPrintMonthlyRegister" type="button" class="px-3 py-1.5 rounded-lg bg-[#01224e] hover:bg-blue-900 text-white text-xs font-bold shadow-sm transition no-print">Print Monthly Register (A4)</button><button id="btnPrintContactSheet" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition no-print">Print Contact Sheet (A4)</button><span class="text-[11px] text-slate-500 font-semibold">Click any row for Calendar &amp; Full Log</span></div>
         </div>
         <div id="monthlyQuickStatsStrip" class="px-4 py-3 bg-white border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2.5 no-print">
           <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
@@ -1067,6 +1068,81 @@
     </div>
   </div>
 
+
+  <!-- Session Switcher & Carry-Forward Modal -->
+  <div id="sessionModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#01224e] text-white px-4 py-3 flex items-center justify-between border-b-2 border-amber-400">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold">Academic Session Manager</h3>
+          <p class="text-[11px] text-blue-200">Active: <span id="smActiveLabel" class="font-bold text-amber-300">2026–27</span></p>
+        </div>
+        <button id="btnCloseSessionModal" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-lg leading-none flex items-center justify-center">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="text-[11px] font-extrabold text-slate-600 uppercase mb-2">Saved Sessions (1-Click Switch)</div>
+          <div id="sessionListContainer" class="space-y-2"></div>
+        </div>
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 space-y-3">
+          <div class="text-[11px] font-extrabold text-[#01224e] uppercase">Create New Session</div>
+          <div>
+            <label for="newSessionInput" class="block text-[11px] font-bold text-slate-700 mb-1">New Session Name</label>
+            <input id="newSessionInput" type="text" placeholder="e.g. 2027–28" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          </div>
+          <div class="space-y-2">
+            <label class="flex items-start gap-2 cursor-pointer bg-white border border-blue-200 rounded-lg p-2.5">
+              <input type="radio" name="newSessionMode" value="carry" checked class="mt-0.5 accent-[#01224e]" />
+              <div>
+                <div class="font-extrabold text-slate-900">1-Click Carry Forward All Students</div>
+                <div class="text-[11px] text-slate-600">Current session ke saare active students (+ photos, parents, phone, class) new session me aa jayenge. Attendance fresh start hogi aur purane session ka data 100% safe rahega.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2 cursor-pointer bg-white border border-slate-200 rounded-lg p-2.5">
+              <input type="radio" name="newSessionMode" value="empty" class="mt-0.5 accent-[#01224e]" />
+              <div>
+                <div class="font-extrabold text-slate-900">Start Empty Session</div>
+                <div class="text-[11px] text-slate-600">Khaali session banayein — baad me Bulk Add ya + Add Student se students add kar sakte hain.</div>
+              </div>
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-600 bg-white/80 rounded-lg px-2.5 py-2 border border-blue-100">Tip: Naye session me switch karne ke baad jis student ko hatana ho use hata sakte hain (Recycle Bin / Left Coaching) aur naye students Bulk Add se jod sakte hain.</p>
+        </div>
+      </div>
+      <div class="shrink-0 bg-white border-t border-slate-200 px-4 py-3">
+        <button id="btnCreateSession" type="button" class="w-full py-2.5 rounded-lg bg-[#01224e] hover:bg-blue-900 text-amber-300 font-extrabold text-sm shadow transition">Create &amp; Switch Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk / Selective Monthly Student Report (A4) Modal -->
+  <div id="bulkMonthlyPrintModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#01224e] text-white px-4 py-3 flex items-center justify-between border-b-2 border-amber-400">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold">Bulk Print Monthly Reports (A4)</h3>
+          <p id="bmpSubtitle" class="text-[11px] text-blue-200">1 Student Per A4 Page · Big Clear Fonts · With Photo</p>
+        </div>
+        <button id="btnCloseBulkMonthlyModal" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-lg leading-none flex items-center justify-center">&times;</button>
+      </div>
+      <div class="p-4 flex flex-col gap-3 overflow-hidden flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="bmpSearchInput" type="text" placeholder="Search student name or roll..." class="flex-1 min-w-[160px] px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600" />
+          <button id="btnBmpSelectAll" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300">Select All</button>
+          <button id="btnBmpClearAll" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300">Clear</button>
+        </div>
+        <div id="bmpStudentList" class="overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-200 flex-1 max-h-[46vh]"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <span class="text-xs font-extrabold text-slate-700">Selected: <span id="bmpSelectedCount" class="text-[#01224e]">0</span></span>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnBmpPrintSelected" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow transition">Print Selected (<span id="bmpBtnSelCnt">0</span>)</button>
+            <button id="btnBmpPrintWholeClass" type="button" class="px-3.5 py-2 rounded-lg bg-[#01224e] hover:bg-blue-900 text-amber-300 text-xs sm:text-sm font-extrabold shadow transition">Print Whole Class (<span id="bmpBtnAllCnt">0</span>)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STUDENTS = [{"sr": 1, "reg": "ACC-12S-2026-001", "roll": "C - 26001", "name": "DEEPSHIKHA KRI.", "father": "Manoj Kr Nirala", "mother": "Usha Kri", "phones": ["9430401126", "7004180930"], "address": "Karanpur, Bochahan", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 2, "reg": "ACC-12S-2026-002", "roll": "C - 26002", "name": "ARTI KUMARI", "father": "Upendra Ray", "mother": "Nilam Devi", "phones": ["8677951621", "9934493302"], "address": "Bochahan", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 3, "reg": "ACC-12S-2026-003", "roll": "C - 26003", "name": "RAJA BABU", "father": "Jeetan Sahani", "mother": "Deepa Devi", "phones": ["7541985805", "8002529009"], "address": "Baijnathpur / Khanpur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 4, "reg": "ACC-12S-2026-004", "roll": "C - 26004", "name": "MD. ASHIK", "father": "MD Ismail", "mother": "Mahjida Khatoon", "phones": ["8657846028", "9525133029"], "address": "Ramdas Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 5, "reg": "ACC-12S-2026-005", "roll": "C - 26005", "name": "RAVI KUMAR", "father": "Sanjay Kr Yadav", "mother": "Sunita Devi", "phones": ["9572531049", "9128731258"], "address": "Patiyasa Jalal", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 6, "reg": "ACC-12S-2026-006", "roll": "C - 26006", "name": "ANNU KUMARI", "father": "Ghanshyam Sahani", "mother": "Sushma Devi", "phones": ["8521050360"], "address": "Ramdas Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 7, "reg": "ACC-12S-2026-007", "roll": "C - 26007", "name": "ABHIMANYU KUMAR", "father": "Ravindra Kr.", "mother": "Kushaliya Devi", "phones": ["9142372269", "9006585794"], "address": "Ramdas Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 8, "reg": "ACC-12S-2026-008", "roll": "C - 26008", "name": "SONU KUMAR", "father": "Jitendra Kr.", "mother": "Sangita Devi", "phones": ["9661568163", "9931668472"], "address": "Ramdas Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 9, "reg": "ACC-12S-2026-009", "roll": "C - 26009", "name": "MANISHA KUMARI", "father": "Horil Sahani", "mother": "Sudha Devi", "phones": ["9523085625", "7870353348"], "address": "Patiyasa Jalal", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 10, "reg": "ACC-12S-2026-010", "roll": "C - 26010", "name": "PRITY RAJ", "father": "Ashok Kr. Singh", "mother": "Rinku Raj", "phones": ["8252787743", "9934016277"], "address": "Ragho Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 11, "reg": "ACC-12S-2026-011", "roll": "C - 26011", "name": "ROHIT KUMAR", "father": "Suresh Thakur", "mother": "Shilam Devi", "phones": ["9934947855"], "address": "Ragho Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 12, "reg": "ACC-12S-2026-012", "roll": "C - 26012", "name": "ARTI KRI. I", "father": "Pramod Ram", "mother": "Tara Devi", "phones": ["9973847027", "6203071026"], "address": "Bakhari", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 13, "reg": "ACC-12S-2026-013", "roll": "C - 26013", "name": "SHIVAM KR.", "father": "Amarnath Kumar", "mother": "Vibha Devi", "phones": ["8969059729", "7004367524"], "address": "Tamoliya", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 14, "reg": "ACC-12S-2026-014", "roll": "C - 26014", "name": "POONAM KRI.", "father": "Ajay Sahani", "mother": "Sunita Devi", "phones": ["6026943734", "6202694373"], "address": "Rawara", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 15, "reg": "ACC-12S-2026-015", "roll": "C - 26015", "name": "GOVIND KUMAR", "father": "Sarvesh Sahani", "mother": "Lalita Devi", "phones": ["7654560669", "7257947697"], "address": "Sanathi", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 16, "reg": "ACC-12S-2026-016", "roll": "C - 26016", "name": "BHUSHAN KUMAR", "father": "Anil Sahani", "mother": "Kiran Devi", "phones": ["8226851679"], "address": "Sanathi", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 17, "reg": "ACC-12S-2026-017", "roll": "C - 26017", "name": "KAJAL KIRAN", "father": "Sambhu Singh", "mother": "Anita Kri", "phones": ["9430956668", "7667490576"], "address": "Kakarachak", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 18, "reg": "ACC-12S-2026-018", "roll": "C - 26018", "name": "MANSHI KUMARI", "father": "Kanat Kumar", "mother": "Rekha Devi", "phones": ["8083862627", "7061482544"], "address": "Mirzapur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 19, "reg": "ACC-12S-2026-019", "roll": "C - 26019", "name": "LAXMI KUMARI", "father": "Suraj Kumar", "mother": "Runa Devi", "phones": ["9525837474"], "address": "Mirzapur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 20, "reg": "ACC-12S-2026-020", "roll": "C - 26020", "name": "ANKIT KR. I", "father": "Abdhesh Ray", "mother": "Munni Devi", "phones": ["9835559657", "9507749881"], "address": "Baliya Indrajeet", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 21, "reg": "ACC-12S-2026-021", "roll": "C - 26021", "name": "KESHAV KUMAR II", "father": "Ganesh Kr Das", "mother": "Renu Devi", "phones": ["9973729596"], "address": "Rampur Jaipal", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 22, "reg": "ACC-12S-2026-022", "roll": "C - 26022", "name": "DHAN LAXMI", "father": "Sanjeev Bihari", "mother": "Sangita Devi", "phones": ["9525636962", "9263559702"], "address": "Rampur Jaipal", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 23, "reg": "ACC-12S-2026-023", "roll": "C - 26023", "name": "SATYENDRA KR.", "father": "Anil Paswan", "mother": "Sarita Devi", "phones": ["9801442156", "9296220588"], "address": "Mor Chammakh", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 24, "reg": "ACC-12S-2026-024", "roll": "C - 26024", "name": "ABHIMANYU KR. II", "father": "Vakil Sahani", "mother": "Meena Devi", "phones": ["9661608192", "9334740082"], "address": "Mahammadpur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 25, "reg": "ACC-12S-2026-025", "roll": "C - 26025", "name": "HARSH KUMAR", "father": "Munna Kr Singh", "mother": "Arti Devi", "phones": ["9572814547", "7654277493"], "address": "Ragho Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 26, "reg": "ACC-12S-2026-026", "roll": "C - 26026", "name": "GULSHAN KUMAR", "father": "Mithlesh Ray", "mother": "Rubi Devi", "phones": ["9097733163", "9472860675"], "address": "Garahahain", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 27, "reg": "ACC-12S-2026-027", "roll": "C - 26027", "name": "MUNNI KUMARI", "father": "Umesh Kumar", "mother": "Babita Devi", "phones": ["6201104610", "8294667095"], "address": "Bochahan", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 28, "reg": "ACC-12S-2026-028", "roll": "C - 26028", "name": "ANKIT KR. II", "father": "Surendra Sah", "mother": "Munni Kri / Devi", "phones": ["8579032832", "9334633697"], "address": "Bazitpur Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 29, "reg": "ACC-12S-2026-029", "roll": "C - 26029", "name": "KRISHNA KUMAR", "father": "Keshav Chaudhary", "mother": "Kiran Devi", "phones": ["6299902521"], "address": "Karanpur, Bochahan", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 30, "reg": "ACC-12S-2026-030", "roll": "C - 26030", "name": "VIDYA BHARTI", "father": "Rambabu Singh", "mother": "Poonam Kri", "phones": ["7250808480", "8178410718"], "address": "Patiyasa", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 31, "reg": "ACC-12S-2026-031", "roll": "C - 26031", "name": "HARI GOVIND", "father": "Navin Kumar", "mother": "Savita Kri", "phones": ["9934392880"], "address": "Dharampur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 32, "reg": "ACC-12S-2026-032", "roll": "C - 26032", "name": "KHUSHBOO KRI", "father": "Virendra Singh", "mother": "Kamini Sinha", "phones": ["7319652846"], "address": "Bochahan", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 33, "reg": "ACC-12S-2026-033", "roll": "C - 26033", "name": "RUCHI KUMARI", "father": "Virendra Kr. Yadav", "mother": "Renu Kri", "phones": ["9546882397", "9541612987"], "address": "Rudhan Adigopalpur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 34, "reg": "ACC-12S-2026-034", "roll": "C - 26034", "name": "RAJA KUMAR", "father": "Sanjit Kapar", "mother": "Sunita Devi", "phones": ["9065103531", "9939833919"], "address": "Charbhara", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 35, "reg": "ACC-12S-2026-035", "roll": "C - 26035", "name": "ARYAN KUMAR", "father": "Vinay Kr.", "mother": "Pinki Devi", "phones": ["8252056044", "9296515100"], "address": "Nabinpur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 36, "reg": "ACC-12S-2026-036", "roll": "C - 26036", "name": "RUPESH KUMAR", "father": "Dileep Ray", "mother": "Punita Devi", "phones": ["9525490642", "9135456048"], "address": "Baliya Indrajeet", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 37, "reg": "ACC-12S-2026-037", "roll": "C - 26037", "name": "SHIVANI KUMARI", "father": "Pravind Singh", "mother": "Sabita Devi", "phones": ["9162078757"], "address": "Kanhara Ragho", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 38, "reg": "ACC-12S-2026-038", "roll": "C - 26038", "name": "SUDHANSHU KUMAR", "father": "Pramod Bhagat", "mother": "Sunita Devi", "phones": ["9341288490", "9534088097"], "address": "Dadhiyan", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 39, "reg": "ACC-12S-2026-039", "roll": "C - 26039", "name": "ROHAN KUMAR", "father": "Surendra Bhagat", "mother": "Sobha Devi", "phones": ["7903186252", "7654201903"], "address": "Hamidpur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 40, "reg": "ACC-12S-2026-040", "roll": "C - 26040", "name": "JYOTI KUMARI", "father": "Pravin Kr.", "mother": "Babita Kri", "phones": ["8521512095"], "address": "Dharampur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 41, "reg": "ACC-12S-2026-041", "roll": "C - 26041", "name": "RICHU KUMARI", "father": "Virendra Kr.", "mother": "Renu Devi", "phones": ["9508992649", "9204259057"], "address": "Basauli Khetal", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 42, "reg": "ACC-12S-2026-042", "roll": "C - 26042", "name": "DHIRAJ KUMAR", "father": "Sonali Ray", "mother": "Poonam Devi", "phones": ["9334134882", "7463919342"], "address": "Hamidpur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 43, "reg": "ACC-12S-2026-043", "roll": "C - 26043", "name": "SANNI KUMAR", "father": "Rajesh Singh", "mother": "Veena Devi", "phones": ["7858898602", "9852785482"], "address": "Hamidpur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 44, "reg": "ACC-12S-2026-044", "roll": "C - 26044", "name": "ANKIT KR. III", "father": "Kusheshwar Mahato", "mother": "Ranju Devi", "phones": ["9631098339"], "address": "Kanhara, Hardas", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 45, "reg": "ACC-12S-2026-045", "roll": "C - 26045", "name": "AMAN KUMAR", "father": "Harindra Bhagat", "mother": "Sindhu Devi", "phones": ["9905403611"], "address": "Ragho Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 46, "reg": "ACC-12S-2026-046", "roll": "C - 26046", "name": "GAUTAM KUMAR", "father": "Rajkishor Singh", "mother": "Sangita Devi", "phones": ["9955132778"], "address": "Baijnathpur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 47, "reg": "ACC-12S-2026-047", "roll": "C - 26047", "name": "PRIYASHU KUMAR", "father": "Salainder Sahani", "mother": "Babita Devi", "phones": ["9204450155"], "address": "Karanpur", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 48, "reg": "ACC-12S-2026-048", "roll": "C - 26048", "name": "BRAJESH KUMAR", "father": "Umesh Sahani", "mother": "Krishna Devi", "phones": ["9538942176", "7250115771"], "address": "Sohijantola", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 49, "reg": "ACC-12S-2026-049", "roll": "C - 26049", "name": "VIJAY KUMAR", "father": "Ramdaresh Ray", "mother": "Girja Devi", "phones": ["9199533960"], "address": "Sahila Baijanath", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 50, "reg": "ACC-12S-2026-050", "roll": "C - 26050", "name": "VIVEK KUMAR", "father": "Munna Kr.", "mother": "Rangila Devi", "phones": ["9661167075"], "address": "Kanhara, Hardas", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 51, "reg": "ACC-12S-2026-051", "roll": "C - 26051", "name": "SAJAN KUMAR", "father": "Raju Ray", "mother": "Rinku Devi", "phones": ["9801581768"], "address": "Bahlolpur, Bochahan", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 52, "reg": "ACC-12S-2026-052", "roll": "C - 26052", "name": "RADHESHYAM KR.", "father": "Nawal Kishor Bhagat", "mother": "Surekha Devi", "phones": ["8709342041", "8809086423"], "address": "Ragho Majhauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 53, "reg": "ACC-12S-2026-053", "roll": "C - 26053", "name": "SAKSHI KRI", "father": "Subodh Singh", "mother": "Mrs. Kanchan Devi", "phones": ["8252333431", "6202958112"], "address": "Bakhari", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 54, "reg": "ACC-12S-2026-054", "roll": "C - 26054", "name": "NEERAJ KUMAR", "father": "Sanjay Sharma", "mother": "Mrs. Kiran Devi", "phones": ["8271936128"], "address": "Basauli", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 55, "reg": "ACC-12S-2026-055", "roll": "C - 26055", "name": "ZUFIYA PREWEEN", "father": "Neyaz Ahmad", "mother": "Musuraat Ara", "phones": ["9308318422", "9798028364"], "address": "Narkatiya, Rampurhari", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 56, "reg": "ACC-12S-2026-240", "roll": "C - 26240", "name": "RISHI RAJ", "father": "Ashok Sahani", "mother": "Nagina Devi", "phones": ["9304504968", "9065652632"], "address": "Karempurtola, Kakarachak", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 57, "reg": "ACC-12S-2026-057", "roll": "C - 26057", "name": "SUDHANSHU KR. II", "father": "Ganesh Ray", "mother": "Vimal Devi", "phones": ["7903526251"], "address": "Garahan", "className": "Class 12th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 1, "reg": "ACC-JCBSE-2026-001", "roll": "JC - 01", "name": "SAURAV ARYAN", "father": "Anjeet Kumar", "mother": "Tanya Kumari", "phones": ["7654402328"], "address": "Bochahan", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 2, "reg": "ACC-JCBSE-2026-002", "roll": "JC - 02", "name": "ANKUJ KUMAR", "father": "Jitendra Kumar", "mother": "Anju Kumari", "phones": ["9708365290"], "address": "Ramdas Majhauli", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 3, "reg": "ACC-JCBSE-2026-003", "roll": "JC - 03", "name": "ADITYA KUMAR", "father": "Anil Kumar", "mother": "Babita Devi", "phones": ["9525306524"], "address": "Kanahara Hardas", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 4, "reg": "ACC-JCBSE-2026-004", "roll": "JC - 04", "name": "ANIKET KUMAR", "father": "Sanjay Sahani", "mother": "Rinku Devi", "phones": ["8102948220"], "address": "Bochahan", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 5, "reg": "ACC-JCBSE-2026-005", "roll": "JC - 05", "name": "ARYAN MISHRA", "father": "Manish Mishra", "mother": "Soni Mishra", "phones": ["9123246287", "9525607981"], "address": "Lohsari", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 6, "reg": "ACC-JCBSE-2026-006", "roll": "JC - 06", "name": "UTKARSH KUMAR", "father": "Rakesh Kumar", "mother": "Anju kri", "phones": ["9199595403", "9955557616"], "address": "Bochahan", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 7, "reg": "ACC-JCBSE-2026-007", "roll": "JC - 07", "name": "YUVRAJ KUMAR", "father": "Rakesh Kumar", "mother": "Anju kri", "phones": ["9199595403", "9955557616"], "address": "Bochahan", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 8, "reg": "ACC-JCBSE-2026-008", "roll": "JC - 08", "name": "AVINASH KUMAR", "father": "Kumod Sahani", "mother": "Rekha kri", "phones": ["9334401536"], "address": "Bochahan", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 9, "reg": "ACC-JCBSE-2026-009", "roll": "JC - 09", "name": "ABHISHEK KUMAR", "father": "Kumod Sahani", "mother": "Rekha kri", "phones": ["9334401536"], "address": "Bochahan", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 10, "reg": "ACC-JCBSE-2026-010", "roll": "JC - 10", "name": "KRISHNA KUMAR", "father": "Gauri Kumar", "mother": "Soni kri", "phones": ["8292249862", "8252772932"], "address": "Mirzapur", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 11, "reg": "ACC-JCBSE-2026-011", "roll": "JC - 11", "name": "VAISHNAVI KUMARI", "father": "Gauri Kumar", "mother": "Soni kri", "phones": ["8292249862", "8252772932"], "address": "Mirzapur", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 12, "reg": "ACC-JCBSE-2026-012", "roll": "JC - 12", "name": "TATHAGAT KUMAR", "father": "Ratnesh kr. Suman", "mother": "Asha Kumari", "phones": ["9934959193", "9801656422"], "address": "Bochahan", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 13, "reg": "ACC-JCBSE-2026-013", "roll": "JC - 13", "name": "RIYA RANU", "father": "Ratnesh kr. Suman", "mother": "Asha Kumari", "phones": ["9934959193", "9801656422"], "address": "Bochahan", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 14, "reg": "ACC-JCBSE-2026-014", "roll": "JC - 14", "name": "S.S.S BHAWANI", "father": "Nirmal kr. Singh", "mother": "Bindu Devi", "phones": ["9110907034", "9279647088"], "address": "Bhagwanpur", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 15, "reg": "ACC-JCBSE-2026-015", "roll": "JC - 15", "name": "Ayansh Prem Raj", "father": "Pawan kr. Bharti", "mother": "", "phones": ["7004428618"], "address": "Ahiyapur", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 16, "reg": "ACC-JCBSE-2026-016", "roll": "JC - 16", "name": "Anshvi Pragya Raj", "father": "Pawan kr. Bharti", "mother": "", "phones": ["7004428618"], "address": "Ahiyapur Muz.", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 17, "reg": "ACC-JCBSE-2026-017", "roll": "JC - 17", "name": "Sumit Ranjan", "father": "Mithlesh Kumar", "mother": "Rupam kri", "phones": ["9110907234", "9608695121"], "address": "Bochahan", "className": "Junior CBSE", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 1, "reg": "ACC-JBSEB-2026-001", "roll": "JB - 01", "name": "ANJALI KUMARI", "father": "Sambhu Sah", "mother": "Nilam Devi", "phones": ["9199380780"], "address": "Bochahan", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 7th"}, {"sr": 2, "reg": "ACC-JBSEB-2026-002", "roll": "JB - 02", "name": "RAJEEV KUMAR", "father": "Jitendra Pandit", "mother": "Sangeeta Devi", "phones": ["9931668472"], "address": "Ramdas Majhauli", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 7th"}, {"sr": 3, "reg": "ACC-JBSEB-2026-003", "roll": "JB - 03", "name": "KULDEEP KUMAR", "father": "", "mother": "", "phones": [], "address": "", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 7th"}, {"sr": 4, "reg": "ACC-JBSEB-2026-004", "roll": "JB - 04", "name": "SUSHANK SAURAV", "father": "Prem kr. Mishra", "mother": "Runam Devi", "phones": ["6205969017", "7033272873"], "address": "Ramdas Majhauli", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 7th"}, {"sr": 5, "reg": "ACC-JBSEB-2026-005", "roll": "JB - 05", "name": "NANDANI KRI I", "father": "Ashok Paswan", "mother": "Lalti Devi", "phones": [], "address": "Ramdas Majhauli", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 4th CBSE"}, {"sr": 6, "reg": "ACC-JBSEB-2026-006", "roll": "JB - 06", "name": "AYUSH KUMAR", "father": "Pankaj Paswan", "mother": "Rimjhim Devi", "phones": ["8676817779"], "address": "Kakarachak", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 7th"}, {"sr": 7, "reg": "ACC-JBSEB-2026-007", "roll": "JB - 07", "name": "KUNAL KUMAR", "father": "Anil Ram", "mother": "Saraswati Devi", "phones": ["6203058504"], "address": "Ramdas Majhauli", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 7th"}, {"sr": 8, "reg": "ACC-JBSEB-2026-008", "roll": "JB - 08", "name": "ADITYA KUMAR I", "father": "Anil Ram", "mother": "Guriya Devi", "phones": ["9608079291"], "address": "", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 7th"}, {"sr": 9, "reg": "ACC-JBSEB-2026-009", "roll": "JB - 09", "name": "NITIN KUMAR", "father": "Sanjay Sahani", "mother": "Rinku Devi", "phones": ["7654234379"], "address": "Muradpur Bharat", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 7th"}, {"sr": 10, "reg": "ACC-JBSEB-2026-010", "roll": "JB - 10", "name": "SMRITI SUMAN", "father": "Sanjeev Kumar", "mother": "Nirmala kri", "phones": ["7549828782", "8252891312"], "address": "Kakarachak", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 6th"}, {"sr": 11, "reg": "ACC-JBSEB-2026-011", "roll": "JB - 11", "name": "ANAMIKA KUMARI", "father": "Hit lal Ray", "mother": "Pramila Devi", "phones": ["7250491466"], "address": "Patiyasa", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 6th"}, {"sr": 12, "reg": "ACC-JBSEB-2026-012", "roll": "JB - 12", "name": "MD SEERAJ", "father": "MD Mokhatar", "mother": "Salma Khatoon", "phones": ["9771220611"], "address": "Patiyasa", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 6th"}, {"sr": 13, "reg": "ACC-JBSEB-2026-013", "roll": "JB - 13", "name": "MD MEERAJ", "father": "MD Mokhatar", "mother": "Salma Khatoon", "phones": ["9771220611"], "address": "Patiyasa", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 6th"}, {"sr": 14, "reg": "ACC-JBSEB-2026-014", "roll": "JB - 14", "name": "SWEETI KUMARI", "father": "Rakesh kr", "mother": "Anju kri", "phones": ["9199595403", "9955557616"], "address": "Kakarachak", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 7th"}, {"sr": 15, "reg": "ACC-JBSEB-2026-015", "roll": "JB - 15", "name": "ADITYA KUMAR II", "father": "Sanni kr.", "mother": "Babita Devi", "phones": ["8579930322", "7079930322"], "address": "Kanahara Ragho", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 6th"}, {"sr": 16, "reg": "ACC-JBSEB-2026-016", "roll": "JB - 16", "name": "BITTU KUMAR", "father": "Sunil Sahani", "mother": "Guriya Devi", "phones": ["8544332428"], "address": "Muradpur Bhagat", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 4th CBSE"}, {"sr": 17, "reg": "ACC-JBSEB-2026-017", "roll": "JB - 17", "name": "ARYAN KUMAR", "father": "Pankaj Paswan", "mother": "Rimjhim Devi", "phones": ["8676817779"], "address": "Kakarachak", "className": "Junior Bihar Board", "batch": "Morning Batch", "session": "2026–27", "notes": "Class 4th"}, {"sr": 1, "reg": "ACC-8B-2026-001", "roll": "8 - 01", "name": "ANSHUL RAJ", "father": "Chunnu kr Das", "mother": "Soni kri", "phones": ["8375849667", "9534149105"], "address": "Shantipur", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 2, "reg": "ACC-8B-2026-002", "roll": "8 - 02", "name": "SURAJ KUMAR", "father": "Sanjay Bhagat", "mother": "Punam Devi", "phones": ["9525024402", "8757501125"], "address": "Ramdas Majhauli", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 3, "reg": "ACC-8B-2026-003", "roll": "8 - 03", "name": "RAM KUMAR", "father": "Shambhu Sahni", "mother": "Phoola Devi", "phones": ["6398468767", "9634248082"], "address": "Mishrauliya", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 4, "reg": "ACC-8B-2026-004", "roll": "8 - 04", "name": "LAKHAN KUMAR", "father": "Sambhu Sahani", "mother": "Phoola Devi", "phones": ["6398468767", "9634248082"], "address": "Mishrauliya", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 5, "reg": "ACC-8B-2026-005", "roll": "8 - 05", "name": "MAYANK KUMAR", "father": "Rakesh kr Mishra", "mother": "Beauty kri", "phones": ["8987175601", "8789026829"], "address": "Bazitpur Majhauli", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 6, "reg": "ACC-8B-2026-006", "roll": "8 - 06", "name": "ASHUTOSH KUMAR", "father": "Anil Kumar", "mother": "Kiran Devi", "phones": ["8757109866", "6200177084"], "address": "Bochahan", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 7, "reg": "ACC-8B-2026-007", "roll": "8 - 07", "name": "RANGEELA KUMARI", "father": "Nilkamal Singh", "mother": "Rubi Devi", "phones": ["8084357484"], "address": "Muradpur Bhagat", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 8, "reg": "ACC-8B-2026-008", "roll": "8 - 08", "name": "LUCKY KUMAR", "father": "Sanjeev kr.", "mother": "Nirmala Devi", "phones": ["7549828782", "8252891312"], "address": "M.S. Kakarachak", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 9, "reg": "ACC-8B-2026-009", "roll": "8 - 09", "name": "MD AMAN", "father": "MD Azad", "mother": "ISHRAT", "phones": ["7401186973", "6380165090"], "address": "Loma Muz.", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 10, "reg": "ACC-8B-2026-010", "roll": "8 - 10", "name": "ARYAN KUMAR", "father": "Sanjay Paswan", "mother": "Ruma Devi", "phones": ["9507816573", "8579862943"], "address": "Kakarachak", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 11, "reg": "ACC-8B-2026-011", "roll": "8 - 11", "name": "RAJA BABU", "father": "Arvind Kumar", "mother": "Anita kri.", "phones": ["9708886781"], "address": "Bochahan", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 12, "reg": "ACC-8B-2026-012", "roll": "8 - 12", "name": "HARSHIT KUMAR", "father": "Dileep Kumar", "mother": "Archana Devi", "phones": ["9199234417"], "address": "Karanpur Uttari", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 13, "reg": "ACC-8B-2026-013", "roll": "8 - 13", "name": "DIPANSHU KUMAR", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 14, "reg": "ACC-8B-2026-014", "roll": "8 - 14", "name": "SAMAR KUMAR", "father": "Tuntun Kumar", "mother": "Guriya Devi", "phones": ["7004192651"], "address": "Garaha Chawk, Hathori", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 15, "reg": "ACC-8B-2026-015", "roll": "8 - 15", "name": "KIRAN KUMARI", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 16, "reg": "ACC-8B-2026-016", "roll": "8 - 16", "name": "KARTIK KUMAR", "father": "Shivsankar Prabhakar", "mother": "Phool Devi", "phones": ["6201075791"], "address": "Tamoliya", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 17, "reg": "ACC-8B-2026-017", "roll": "8 - 17", "name": "AYUSH KUMAR", "father": "Pappu Sahani", "mother": "Leenam Devi", "phones": ["9507981020"], "address": "Karanpur, Bochahan", "className": "Class 8th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 1, "reg": "ACC-9B-2026-001", "roll": "9 - 01", "name": "AJAY KUMAR", "father": "Abdhdesh kr", "mother": "Ranju Devi", "phones": ["7488792349", "8789087119"], "address": "Kakarachak", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 2, "reg": "ACC-9B-2026-002", "roll": "9 - 02", "name": "MD. RIZWAN", "father": "MD Munna", "mother": "Nurjana Khatoon", "phones": ["6228015563"], "address": "Ramdas Majhauli", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 3, "reg": "ACC-9B-2026-003", "roll": "9 - 03", "name": "KHUSHBOO KUMARI", "father": "Ramadhar Ray", "mother": "Chunchun Devi", "phones": ["9708340141", "6200332705"], "address": "Majhauli Bazidpur", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 4, "reg": "ACC-9B-2026-004", "roll": "9 - 04", "name": "SHIVANSHU KUMAR", "father": "Niteshwar Yadav", "mother": "Sarita Devi", "phones": ["9263608607", "9525213697"], "address": "", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 5, "reg": "ACC-9B-2026-005", "roll": "9 - 05", "name": "RADHA KUMARI", "father": "Dharmendra Sahani", "mother": "Samata Devi", "phones": ["6200673826"], "address": "Sanathi", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 6, "reg": "ACC-9B-2026-006", "roll": "9 - 06", "name": "KRISHNA KUMAR", "father": "Dharmendra Sahani", "mother": "Samata Devi", "phones": ["9199685017"], "address": "Sanathi", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 7, "reg": "ACC-9B-2026-007", "roll": "9 - 07", "name": "TANNU KUMARI", "father": "Sanjeet Ram", "mother": "Nutan Bharti", "phones": ["8228916487", "6205742097"], "address": "Ramdas Majhauli", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 8, "reg": "ACC-9B-2026-008", "roll": "9 - 08", "name": "SUHANI KUMARI", "father": "Anil kr Singh", "mother": "Madhu Devi", "phones": ["6209290580"], "address": "Karanpur, Bochahan", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 9, "reg": "ACC-9B-2026-009", "roll": "9 - 09", "name": "SAUMYA SUBHANGI", "father": "Prem kr. Mishra", "mother": "Runam Devi", "phones": ["6205969017", "7033272873"], "address": "Ramdas Majhauli", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 10, "reg": "ACC-9B-2026-010", "roll": "9 - 10", "name": "SATYAM KUMAR", "father": "Raju kr.", "mother": "Pinki Devi", "phones": ["8969291180", "9279242583"], "address": "Patiyasa Jalal", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 11, "reg": "ACC-9B-2026-011", "roll": "9 - 11", "name": "ASHTHA KUMARI", "father": "Anil Singh", "mother": "Kanchan Devi", "phones": ["9472014711", "9473202714"], "address": "Muradpur Bharat", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 12, "reg": "ACC-9B-2026-012", "roll": "9 - 12", "name": "KUNDAN KUMAR", "father": "Anil Ram", "mother": "Saraswati Devi", "phones": ["6203058504"], "address": "Ramdas Majhauli", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 13, "reg": "ACC-9B-2026-013", "roll": "9 - 13", "name": "ARYAN KUMAR", "father": "Rupesh Patel", "mother": "Nitu Kumari", "phones": ["7079980331", "9708244846"], "address": "Bajitpur Majhauli", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 14, "reg": "ACC-9B-2026-014", "roll": "9 - 14", "name": "SHIVAM KUMAR I", "father": "Satendra kr", "mother": "Babita Bharti", "phones": ["9110196980", "6209711575"], "address": "Ramdas Majhauli", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 15, "reg": "ACC-9B-2026-015", "roll": "9 - 15", "name": "SHIVAM KUMAR II", "father": "Pintu kr Jha", "mother": "Rubi Devi", "phones": ["7352276556", "7370018084"], "address": "Bajitpur Majhauli", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 16, "reg": "ACC-9B-2026-016", "roll": "9 - 16", "name": "AKANKHI PRIYA", "father": "Ajay kr", "mother": "Nibha Devi", "phones": ["7254011302", "7654419040"], "address": "Muradpur Bharat", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 17, "reg": "ACC-9B-2026-017", "roll": "9 - 17", "name": "ANSHIKA SONI", "father": "Manoj Chaurasiya", "mother": "Rinku Devi", "phones": ["7549799171", "8051592134"], "address": "Muradpur Bharat", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 18, "reg": "ACC-9B-2026-018", "roll": "9 - 18", "name": "AYUSH KUMAR", "father": "Pashuram Ray", "mother": "Vina Devi", "phones": ["8969578877"], "address": "Dharampur", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 19, "reg": "ACC-9B-2026-019", "roll": "9 - 19", "name": "SONAM KUMARI", "father": "Sanjay Singh", "mother": "Preeti Devi", "phones": ["9507364371"], "address": "Muradpur Bharat", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 20, "reg": "ACC-9B-2026-020", "roll": "9 - 20", "name": "ANKIT KUMAR I", "father": "Sanni Kumar", "mother": "Babita Devi", "phones": ["8579930322", "7079930322"], "address": "Kanahara Ragho", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 21, "reg": "ACC-9B-2026-021", "roll": "9 - 21", "name": "ANKIT KUMAR II", "father": "Vanshlal Sahani", "mother": "Malti Devi", "phones": ["9508772093"], "address": "Karanpur, Bochahan", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 22, "reg": "ACC-9B-2026-022", "roll": "9 - 22", "name": "ABHISHEK KUMAR", "father": "Om Prakash Sahani", "mother": "Rita Devi", "phones": ["9341677901"], "address": "Ramdas Majhauli", "className": "Class 9th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 1, "reg": "ACC-10B-2026-001", "roll": "10 - 01", "name": "RAKHI KUMARI", "father": "Anil Kumar", "mother": "Kiran Devi", "phones": ["9097084350", "7761027956"], "address": "Kakarachak", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 2, "reg": "ACC-10B-2026-002", "roll": "10 - 02", "name": "SEEMA KUMARI", "father": "Jitendra Pandit", "mother": "Sangita Devi", "phones": ["9931668472", "9279131288"], "address": "Ramdas Majhauli", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 3, "reg": "ACC-10B-2026-003", "roll": "10 - 03", "name": "SUDHIR KUMAR", "father": "Sanjeet Sahni", "mother": "Ragni Devi", "phones": ["8797433051"], "address": "Ramdas Majhauli", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 4, "reg": "ACC-10B-2026-004", "roll": "10 - 04", "name": "ADARSH KUMAR", "father": "Anil kr.", "mother": "Kiran Devi", "phones": ["6200177084", "8757109866"], "address": "Bochahan", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 5, "reg": "ACC-10B-2026-005", "roll": "10 - 05", "name": "ARTI KUMARI", "father": "Ramvash Sahani", "mother": "Pramila Devi", "phones": ["7856052500", "7557732666"], "address": "Muradpur", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 6, "reg": "ACC-10B-2026-006", "roll": "10 - 06", "name": "VICKY KUMAR", "father": "Sanjay Paswan", "mother": "Prema Devi", "phones": ["9110160664"], "address": "Bazidpur", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 7, "reg": "ACC-10B-2026-007", "roll": "10 - 07", "name": "AYUSH RAJ I", "father": "Sambhu Singh", "mother": "Anita Devi", "phones": ["9430936668"], "address": "Kakarachak", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 8, "reg": "ACC-10B-2026-008", "roll": "10 - 08", "name": "MD ANAS", "father": "MD Mhafoj", "mother": "Noorjaha", "phones": ["9110161324"], "address": "Ramdas Majhauli", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 9, "reg": "ACC-10B-2026-009", "roll": "10 - 09", "name": "SATYAM KUMAR", "father": "Rakesh kr.", "mother": "Ranju kri.", "phones": ["7323871670"], "address": "Jugai Majhauli", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 10, "reg": "ACC-10B-2026-010", "roll": "10 - 10", "name": "ANSHU RAJ", "father": "Heera Prasad", "mother": "Rubi Devi", "phones": ["9570680566", "7909083887"], "address": "Chaupar", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 11, "reg": "ACC-10B-2026-011", "roll": "10 - 11", "name": "ABHAY KUMAR", "father": "Ramu Shani", "mother": "Kavita Devi", "phones": ["6204240253"], "address": "Muradpur", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 12, "reg": "ACC-10B-2026-012", "roll": "10 - 12", "name": "HARSH KUMAR", "father": "Ranjeet kr. Yadav", "mother": "Kamani kri", "phones": ["9835902424", "9709346043"], "address": "Chaupar", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 13, "reg": "ACC-10B-2026-013", "roll": "10 - 13", "name": "ANNU PRIYA", "father": "Jay Prakash kr.", "mother": "Sarita Devi", "phones": ["9631621456", "8709611863"], "address": "Bara Jaganath", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 14, "reg": "ACC-10B-2026-014", "roll": "10 - 14", "name": "SAKSHI PRIYA", "father": "Jay Prakash kr.", "mother": "Sarita Devi", "phones": ["9631621456", "8709611863"], "address": "Bara Jaganath", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 15, "reg": "ACC-10B-2026-015", "roll": "10 - 15", "name": "RAGNI KUMARI", "father": "Manoj Ram", "mother": "Sunaina Devi", "phones": ["7632082795", "8210908244"], "address": "Patiyasa Jalal", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 16, "reg": "ACC-10B-2026-016", "roll": "10 - 16", "name": "KHUSHBOO KUMARI", "father": "Mukesh kr.", "mother": "Guriya Devi", "phones": ["6201447054"], "address": "Bahalolpur", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 17, "reg": "ACC-10B-2026-017", "roll": "10 - 17", "name": "KUMKUM KUMARI", "father": "Shambhu Sahani", "mother": "Phoola Devi", "phones": ["6398468767", "7352241464"], "address": "Misrauliya", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 18, "reg": "ACC-10B-2026-018", "roll": "10 - 18", "name": "OM PRAKASH", "father": "Nanki Paswan", "mother": "Lalita Devi", "phones": ["8271435596"], "address": "Bochahan", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 19, "reg": "ACC-10B-2026-019", "roll": "10 - 19", "name": "AYUSH RAJ II", "father": "Pintu Raj", "mother": "Rinku Devi", "phones": ["9934493302"], "address": "Bochahan", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 20, "reg": "ACC-10B-2026-020", "roll": "10 - 20", "name": "SANDHYA KRI.", "father": "Ravindra Pandit", "mother": "Kaushalya Devi", "phones": ["9006585794", "9525512703"], "address": "Ramdas Majhauli", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 21, "reg": "ACC-10B-2026-021", "roll": "10 - 21", "name": "ANEEMA KUMARI", "father": "Gagandev Paswan", "mother": "Sunita Devi", "phones": ["8521912746"], "address": "Hamidpur", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 22, "reg": "ACC-10B-2026-022", "roll": "10 - 22", "name": "NANDNI KUMARI", "father": "Sukhal Bhagat", "mother": "Geeta Devi", "phones": ["8228945268"], "address": "Bazitpur Majhauli", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 23, "reg": "ACC-10B-2026-023", "roll": "10 - 23", "name": "JYOTI KUMARI", "father": "Nano Paswan", "mother": "Asha Devi", "phones": ["9507321333", "9608359102"], "address": "Bazitpur Majhauli", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 24, "reg": "ACC-10B-2026-024", "roll": "10 - 24", "name": "SREEKANT KUMAR", "father": "Vijay Ray", "mother": "Nisha kri.", "phones": ["9060439686"], "address": "Muradpur Bhagat", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 25, "reg": "ACC-10B-2026-025", "roll": "10 - 25", "name": "CHHOTU KUMAR", "father": "Kumar Anshuman", "mother": "Sabita kri", "phones": ["9934592880"], "address": "Dharmpur", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 26, "reg": "ACC-10B-2026-026", "roll": "10 - 26", "name": "PURUSHOTTAM KR.", "father": "Niddu Singh", "mother": "Suman Devi", "phones": ["7739626981", "8873080556"], "address": "Patiyasa", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 27, "reg": "ACC-10B-2026-027", "roll": "10 - 27", "name": "KAMINI KUMARI", "father": "Ramchandra Sahani", "mother": "Rajni Devi", "phones": ["9942852445"], "address": "Muradpur Bhagat", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 28, "reg": "ACC-10B-2026-028", "roll": "10 - 28", "name": "SAKSHI KUMARI", "father": "Raj Kumar Ray", "mother": "Soni Devi", "phones": ["9508952647"], "address": "Bhushahi", "className": "Class 10th", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 1, "reg": "ACC-11S-2026-001", "roll": "11S - 01", "name": "Riya kri.", "father": "Arvind kr.", "mother": "Anita Devi", "phones": ["9708886787", "7766875266"], "address": "Kakarachak", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 2, "reg": "ACC-11S-2026-002", "roll": "11S - 02", "name": "Sweta kri.", "father": "Ashok kr. Sahani", "mother": "Archana Devi", "phones": ["9801658481"], "address": "Kakarachak", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 3, "reg": "ACC-11S-2026-003", "roll": "11S - 03", "name": "Beauty kri.", "father": "Niteshwar Ray", "mother": "Sarita Devi", "phones": ["9525213697", "9263608607"], "address": "Tamoliya", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 4, "reg": "ACC-11S-2026-004", "roll": "11S - 04", "name": "Deepa kri.", "father": "Santosh kr.", "mother": "Sanju Devi", "phones": ["9199913769", "9060675150"], "address": "Ramdas Majhauli", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 5, "reg": "ACC-11S-2026-005", "roll": "11S - 05", "name": "Samridhi kri.", "father": "Santosh kr.", "mother": "Sanju Devi", "phones": ["9199913769", "9060675150"], "address": "Ramdas Majhauli", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 6, "reg": "ACC-11S-2026-006", "roll": "11S - 06", "name": "Bhola Mishra", "father": "Rakesh Mishra", "mother": "Archana Devi", "phones": ["8252521521", "8544335796"], "address": "Jagai Majhauli", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 7, "reg": "ACC-11S-2026-007", "roll": "11S - 07", "name": "Ragni kri.", "father": "Vindeshwar Singh", "mother": "Amita Devi", "phones": ["7091439861", "8102415290"], "address": "Patiyasa Jalal", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 8, "reg": "ACC-11S-2026-008", "roll": "11S - 08", "name": "Richa Bharti", "father": "Ajay kr. Singh", "mother": "Nibha Devi", "phones": ["7654419046", "7254011302"], "address": "Muradpur Bharat", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 9, "reg": "ACC-11S-2026-009", "roll": "11S - 09", "name": "Nisha kri.", "father": "Indradev Singh", "mother": "Malti Devi", "phones": ["9117040295", "9942010879"], "address": "Muradpur Bharat", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 10, "reg": "ACC-11S-2026-010", "roll": "11S - 10", "name": "Deepanshu kr.", "father": "Avinash kr.", "mother": "Mintu Devi", "phones": ["9905530924", "9931029073"], "address": "Majhauli", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 11, "reg": "ACC-11S-2026-011", "roll": "11S - 11", "name": "Ankush kr.", "father": "Amarnath kr.", "mother": "Vibha Devi", "phones": ["9507132544", "7004367524"], "address": "Tamoliya", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 12, "reg": "ACC-11S-2026-012", "roll": "11S - 12", "name": "Ritik kr.", "father": "Sanjay Ray", "mother": "Roonshila Devi", "phones": ["6206892542"], "address": "Bajidpur", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 13, "reg": "ACC-11S-2026-013", "roll": "11S - 13", "name": "Anupam kri.", "father": "Prem Singh", "mother": "Munni Devi", "phones": ["7367025545", "9782184576"], "address": "Kakarachak", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 14, "reg": "ACC-11S-2026-014", "roll": "11S - 14", "name": "Suruchi kri.", "father": "Sanjeev kr.", "mother": "Nirmala kri.", "phones": ["7549828782", "8252891312"], "address": "Kakarachak", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 15, "reg": "ACC-11S-2026-015", "roll": "11S - 15", "name": "Muskan kri.", "father": "Sanjeev kr.", "mother": "Nirmala kri.", "phones": ["7549828782"], "address": "Kakarachak", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 16, "reg": "ACC-11S-2026-016", "roll": "11S - 16", "name": "Karan kr.", "father": "Mukesh kr.", "mother": "Prema Devi", "phones": ["9546009561", "8920744949"], "address": "Baliya Indrajeet", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 17, "reg": "ACC-11S-2026-017", "roll": "11S - 17", "name": "Abhishek kr.", "father": "Avdhesh Ray", "mother": "Munni Devi", "phones": ["9523213002", "9507749881"], "address": "Baliya Indrajeet", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 18, "reg": "ACC-11S-2026-018", "roll": "11S - 18", "name": "Ajay kr.", "father": "Arjun Ram", "mother": "Anita Devi", "phones": ["6207046648", "8083858571"], "address": "Bakhari", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 19, "reg": "ACC-11S-2026-019", "roll": "11S - 19", "name": "Krishna kr.", "father": "Nitesh Sha", "mother": "Anita Devi", "phones": ["8252283351", "9341834438"], "address": "Shantipur", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 20, "reg": "ACC-11S-2026-020", "roll": "11S - 20", "name": "Aaditya kr.", "father": "Rakesh kr.", "mother": "Saraswati Devi", "phones": ["9162000308", "9296978297"], "address": "Bhudha Nagar", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 21, "reg": "ACC-11S-2026-021", "roll": "11S - 21", "name": "Krish kr.", "father": "Rajesh Sah", "mother": "Rekha Devi", "phones": ["9771270848", "9227696205"], "address": "Rahsi", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 22, "reg": "ACC-11S-2026-022", "roll": "11S - 22", "name": "Madhu kri.", "father": "Dharmendra kr.", "mother": "Meena Devi", "phones": ["8252372040", "8630174188"], "address": "Kakarachak", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 23, "reg": "ACC-11S-2026-023", "roll": "11S - 23", "name": "Shivam kr.", "father": "Lalan Ray", "mother": "Dharamshila Devi", "phones": ["8084291067", "9990451405"], "address": "Bahlolpur", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 24, "reg": "ACC-11S-2026-024", "roll": "11S - 24", "name": "Ayush kr.", "father": "Dharmendra kr.", "mother": "Renu Devi", "phones": ["9334258150"], "address": "Bochahan", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 25, "reg": "ACC-11S-2026-025", "roll": "11S - 25", "name": "Akanksha kri.", "father": "Vikram kr. Vikral", "mother": "Ranjeeta Devi", "phones": ["9798340170", "9608413174"], "address": "Karanpur", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 26, "reg": "ACC-11S-2026-026", "roll": "11S - 26", "name": "Kanhai kr.", "father": "Santosh Das", "mother": "Savitri Devi", "phones": ["7761938045"], "address": "", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 27, "reg": "ACC-11S-2026-027", "roll": "11S - 27", "name": "Kumod kr.", "father": "Kisun Sahani", "mother": "Parwati Devi", "phones": ["7761034271", "8969925457"], "address": "Kakarachak", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 28, "reg": "ACC-11S-2026-028", "roll": "11S - 28", "name": "Saurav kr.", "father": "Santosh Tiwari", "mother": "Ranjana Devi", "phones": ["7667305356", "9362619643"], "address": "Gharbara", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 29, "reg": "ACC-11S-2026-029", "roll": "11S - 29", "name": "Ansh kr.", "father": "Bablu Sah", "mother": "Rekha Devi", "phones": ["8603140546"], "address": "Rasai", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 30, "reg": "ACC-11S-2026-030", "roll": "11S - 30", "name": "Priyanshu Bharti", "father": "Sambhu kr.", "mother": "Sunila Devi", "phones": ["9341996493", "9525462502"], "address": "Bochahan", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 31, "reg": "ACC-11S-2026-031", "roll": "11S - 31", "name": "Tannu Kumari", "father": "Prabhu Thakur", "mother": "Sanju Devi", "phones": [], "address": "", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 32, "reg": "ACC-11S-2026-032", "roll": "11S - 32", "name": "Raunak Kumar", "father": "Ravindra Mahato", "mother": "Sita Devi", "phones": [], "address": "", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 33, "reg": "ACC-11S-2026-033", "roll": "11S - 33", "name": "Satyam Kumar", "father": "Mahesh Chaurasiya", "mother": "Pinki Devi", "phones": [], "address": "", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 34, "reg": "ACC-11S-2026-034", "roll": "11S - 34", "name": "Alok Kumar", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 35, "reg": "ACC-11S-2026-035", "roll": "11S - 35", "name": "Chand Kumar", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 11th (Science)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 1, "reg": "ACC-12A-2026-001", "roll": "12A - 01", "name": "Kishan kr.", "father": "Navin Singh", "mother": "Kiran Devi", "phones": ["9153931217", "9525579036"], "address": "Ragho Majhauli", "className": "Class 12th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 2, "reg": "ACC-12A-2026-002", "roll": "12A - 02", "name": "Chandni kri.", "father": "Ram Prit Ray", "mother": "Nirmala Devi", "phones": ["9507400612"], "address": "Bahlolpur", "className": "Class 12th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 3, "reg": "ACC-12A-2026-003", "roll": "12A - 03", "name": "Rakhi kri.", "father": "Anil kr. Singh", "mother": "Madhu Devi", "phones": ["6209290580", "9801662216"], "address": "Karanpur, Bochahan", "className": "Class 12th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 4, "reg": "ACC-12A-2026-004", "roll": "12A - 04", "name": "Varsha kri.", "father": "Dinanath Sah", "mother": "Usha Devi", "phones": ["9771996777", "9204177246"], "address": "Ramdas Majhauli", "className": "Class 12th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 5, "reg": "ACC-12A-2026-005", "roll": "12A - 05", "name": "Dileep kr.", "father": "Sakal Ray", "mother": "Rajan Devi", "phones": ["8102802728", "9625224659"], "address": "Bajitpur Majhauli", "className": "Class 12th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 6, "reg": "ACC-12A-2026-006", "roll": "12A - 06", "name": "Khushboo kri.", "father": "Manoj Sahani", "mother": "Rana Devi", "phones": ["7654551996"], "address": "Sanathi", "className": "Class 12th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 7, "reg": "ACC-12A-2026-007", "roll": "12A - 07", "name": "Raushni kri.", "father": "Hareram Mahato", "mother": "Shanti Devi", "phones": ["9798481931", "7079823997"], "address": "Kanahara Hardas", "className": "Class 12th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 8, "reg": "ACC-12A-2026-008", "roll": "12A - 08", "name": "Guddu kr.", "father": "Bhailal Sahni", "mother": "Shiv dulari Devi", "phones": ["9135276067", "7739521564"], "address": "Sanathi", "className": "Class 12th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 9, "reg": "ACC-12A-2026-009", "roll": "12A - 09", "name": "Ankit Kumar", "father": "Dilip Ray", "mother": "Chandrakala Devi", "phones": ["8051214255", "7037514255"], "address": "Majhauli, Bochahan", "className": "Class 12th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 1, "reg": "ACC-11A-2026-001", "roll": "11A - 01", "name": "Akanksha kri.", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 11th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 2, "reg": "ACC-11A-2026-002", "roll": "11A - 02", "name": "Soni kri.", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 11th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 3, "reg": "ACC-11A-2026-003", "roll": "11A - 03", "name": "Raunak kr.", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 11th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 4, "reg": "ACC-11A-2026-004", "roll": "11A - 04", "name": "Golu kr.", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 11th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 5, "reg": "ACC-11A-2026-005", "roll": "11A - 05", "name": "Abhimanyu kr.", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 11th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}, {"sr": 6, "reg": "ACC-11A-2026-006", "roll": "11A - 06", "name": "Aman Kumar", "father": "", "mother": "", "phones": [], "address": "", "className": "Class 11th (Arts)", "batch": "Morning Batch", "session": "2026–27", "notes": ""}];
@@ -1089,7 +1165,11 @@
       function buildDefaultState() {
         const attendance = {};
         const holidays = { '2026-12-25': 'Christmas Holiday' };
-        return { attendance, holidays, autoMondayHoliday: true, callLogs: {}, reasonLogs: {}, noticeHistory: [], trash: [], signatory: 'Authorised Signatory', customTemplates: {}, customClasses: [], classList: null, officePhone: '', msgLang: 'en', photos: {}, lockPastDates: true, students: STUDENTS.slice() };
+        const defStudents = STUDENTS.slice();
+        const defSession = '2026–27';
+        const sessions = {};
+        sessions[defSession] = { attendance: {}, holidays: Object.assign({}, holidays), callLogs: {}, reasonLogs: {}, noticeHistory: [], trash: [], students: defStudents.slice() };
+        return { activeSession: defSession, sessions, attendance, holidays, autoMondayHoliday: true, callLogs: {}, reasonLogs: {}, noticeHistory: [], trash: [], signatory: 'Authorised Signatory', customTemplates: {}, customClasses: [], classList: null, officePhone: '', msgLang: 'en', photos: {}, lockPastDates: true, students: defStudents };
       }
 
       let state = { attendance: {}, holidays: {}, students: STUDENTS.slice() };
@@ -1118,7 +1198,11 @@
               msgLang: (parsed.msgLang === 'hi' || parsed.msgLang === 'eng') ? parsed.msgLang : 'en',
               photos: (parsed.photos && typeof parsed.photos === 'object') ? parsed.photos : {},
               lockPastDates: parsed.lockPastDates !== false,
-              students: Array.isArray(parsed.students) && parsed.students.length ? parsed.students : STUDENTS.slice()
+              activeSession: (typeof parsed.activeSession === 'string' && parsed.activeSession.trim()) ? parsed.activeSession.trim() : '2026–27',
+              initialized: true,
+              allowEmptyStudents: true,
+              sessions: normalizeSessionsMap(parsed.sessions),
+              students: resolveStudentsList(parsed)
             };
           }
           return buildDefaultState();
@@ -1130,7 +1214,69 @@
       let _fbSchedulePush = null;
       let _fbApplyingRemote = false;
 
+      function getActiveSessionLabel() {
+        return (state && typeof state.activeSession === 'string' && state.activeSession.trim()) ? state.activeSession.trim() : '2026–27';
+      }
+
+      function normalizeSessionsMap(rawSessions) {
+        const out = {};
+        if (!rawSessions || typeof rawSessions !== 'object') return out;
+        Object.keys(rawSessions).forEach((k) => {
+          const sn = rawSessions[k];
+          if (!sn || typeof sn !== 'object') return;
+          const stArr = Array.isArray(sn.students) ? sn.students : [];
+          out[k] = {
+            students: stArr,
+            attendance: (sn.attendance && typeof sn.attendance === 'object') ? sn.attendance : {},
+            holidays: (sn.holidays && typeof sn.holidays === 'object') ? sn.holidays : {},
+            callLogs: (sn.callLogs && typeof sn.callLogs === 'object') ? sn.callLogs : {},
+            reasonLogs: (sn.reasonLogs && typeof sn.reasonLogs === 'object') ? sn.reasonLogs : {},
+            noticeHistory: Array.isArray(sn.noticeHistory) ? sn.noticeHistory : [],
+            trash: Array.isArray(sn.trash) ? sn.trash : [],
+            isEmpty: sn.isEmpty === true || stArr.length === 0,
+            updatedAt: Number(sn.updatedAt) || Date.now()
+          };
+        });
+        return out;
+      }
+
+      function resolveStudentsList(parsed) {
+        if (Array.isArray(parsed && parsed.students)) return parsed.students;
+        const activeKey = (parsed && typeof parsed.activeSession === 'string' && parsed.activeSession.trim()) ? parsed.activeSession.trim() : '2026–27';
+        const hasSessions = parsed && parsed.sessions && typeof parsed.sessions === 'object' && Object.keys(parsed.sessions).length > 0;
+        const snap = hasSessions ? parsed.sessions[activeKey] : null;
+        if (snap && (snap.isEmpty === true || Array.isArray(snap.students))) {
+          return Array.isArray(snap.students) ? snap.students : [];
+        }
+        if (parsed && (parsed.allowEmptyStudents === true || parsed.initialized === true || hasSessions)) {
+          return [];
+        }
+        return STUDENTS.slice();
+      }
+
+      function syncActiveSessionSnapshot() {
+        if (!state || typeof state !== 'object') return;
+        if (!state.sessions || typeof state.sessions !== 'object') state.sessions = {};
+        const key = getActiveSessionLabel();
+        const stArr = Array.isArray(state.students) ? state.students : [];
+        state.activeSession = key;
+        state.initialized = true;
+        state.allowEmptyStudents = true;
+        state.sessions[key] = {
+          students: stArr,
+          attendance: (state.attendance && typeof state.attendance === 'object') ? state.attendance : {},
+          holidays: (state.holidays && typeof state.holidays === 'object') ? state.holidays : {},
+          callLogs: (state.callLogs && typeof state.callLogs === 'object') ? state.callLogs : {},
+          reasonLogs: (state.reasonLogs && typeof state.reasonLogs === 'object') ? state.reasonLogs : {},
+          noticeHistory: Array.isArray(state.noticeHistory) ? state.noticeHistory : [],
+          trash: Array.isArray(state.trash) ? state.trash : [],
+          isEmpty: stArr.length === 0,
+          updatedAt: Date.now()
+        };
+      }
+
       function saveState() {
+        syncActiveSessionSnapshot();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
@@ -1167,6 +1313,49 @@
         const p = iso.split('-');
         const dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
         return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getDay()] || '';
+      }
+
+      function getFullDayName(iso) {
+        if (!iso || typeof iso !== 'string') return '';
+        const p = iso.split('-');
+        if (p.length !== 3) return '';
+        const dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+        return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getDay()] || '';
+      }
+
+      function formatDateWithDay(iso) {
+        if (!iso) return '—';
+        const fd = formatDate(iso);
+        const dn = getFullDayName(iso);
+        return dn ? (fd + ' (' + dn + ')') : fd;
+      }
+
+      function getShortHolidayTag(iso) {
+        if (!iso || typeof getHolidayReason !== 'function') return '';
+        const hr = getHolidayReason(iso);
+        if (!hr) return '';
+        const clean = String(hr).trim();
+        if (!clean) return 'Holiday';
+        if (clean === 'Weekly Off (Monday)') return 'Monday Closed';
+        return clean;
+      }
+
+      function formatDateWithDayAndHoliday(iso) {
+        const base = formatDateWithDay(iso);
+        const ht = getShortHolidayTag(iso);
+        return ht ? (base + ' (' + ht + ')') : base;
+      }
+
+      function setDateDisplayEl(el, iso, isDark) {
+        if (!el) return;
+        const base = escapeHtml(formatDateWithDay(iso));
+        const ht = getShortHolidayTag(iso);
+        if (!ht) {
+          el.textContent = formatDateWithDay(iso);
+          return;
+        }
+        const cls = isDark ? 'text-amber-300 font-extrabold' : 'text-amber-700 font-extrabold';
+        el.innerHTML = base + ' <span class="' + cls + '">(' + escapeHtml(ht) + ')</span>';
       }
 
       function addDaysIso(iso, delta) {
@@ -1742,10 +1931,10 @@
         const holidayReason = getHolidayReason(selectedDate);
         const dayMap = state.attendance[selectedDate] || {};
 
-        document.getElementById('attDateLabel').textContent = formatDate(selectedDate) + ' (' + getDayName(selectedDate) + ')';
-        document.getElementById('attDateDisplay').textContent = formatDate(selectedDate);
+        document.getElementById('attDateLabel').textContent = formatDateWithDayAndHoliday(selectedDate);
+        setDateDisplayEl(document.getElementById('attDateDisplay'), selectedDate, false);
         const _hdrD = document.getElementById('hdrDateDisplay');
-        if (_hdrD) _hdrD.textContent = formatDate(selectedDate);
+        if (_hdrD) setDateDisplayEl(_hdrD, selectedDate, true);
         const _hdrI = document.getElementById('hdrDateInput');
         if (_hdrI) _hdrI.value = selectedDate;
         document.getElementById('attTableHeading').textContent = cls + ' — Attendance Sheet';
@@ -1873,7 +2062,7 @@
                   '<div class="text-xs font-extrabold text-slate-700">Left Coaching (' + leftStudents.length + ')</div>' +
                   leftStudents.map((s) =>
                     '<div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs">' +
-                      '<span class="font-bold text-slate-700">' + escapeHtml(s.name) + ' <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px]">LEFT</span></span>' +
+                      '<span class="font-bold text-slate-700 inline-flex items-center gap-2">' + getStudentAvatarHtml(s, 'w-7 h-7 text-[10px]', 'border border-slate-300') + '<span>' + escapeHtml(s.name) + ' <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px]">LEFT</span></span></span>' +
                       '<button type="button" data-rejoin-empty="' + escapeHtml(s.roll) + '" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Rejoin</button>' +
                     '</div>'
                   ).join('') +
@@ -2024,10 +2213,13 @@
                 '<div class="mt-2.5 space-y-2">' +
                   leftStudents.map((s) =>
                     '<div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs">' +
-                      '<div>' +
-                        '<span class="font-bold text-slate-700 line-through">' + escapeHtml(s.name) + '</span> ' +
-                        '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">LEFT</span>' +
-                        '<div class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(s.roll) + (s.leftDate ? ' · Left on ' + formatDate(s.leftDate) : '') + '</div>' +
+                      '<div class="flex items-center gap-2">' +
+                        getStudentAvatarHtml(s, 'w-8 h-8 text-[11px]', 'border border-slate-300 opacity-75') +
+                        '<div>' +
+                          '<span class="font-bold text-slate-700 line-through">' + escapeHtml(s.name) + '</span> ' +
+                          '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">LEFT</span>' +
+                          '<div class="text-[11px] text-slate-500 mt-0.5">' + escapeHtml(s.roll) + (s.leftDate ? ' · Left on ' + formatDate(s.leftDate) : '') + '</div>' +
+                        '</div>' +
                       '</div>' +
                       '<div class="flex gap-1.5">' +
                         '<button type="button" data-left-profile="' + escapeHtml(s.roll) + '" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-[11px]">Profile</button>' +
@@ -2049,11 +2241,11 @@
 
       function renderDailyTab() {
         const dt = document.getElementById('dailyDatePicker').value || selectedDate;
-        document.getElementById('dailyDateDisplay').textContent = formatDate(dt);
+        setDateDisplayEl(document.getElementById('dailyDateDisplay'), dt, false);
         const holidayReason = getHolidayReason(dt);
         const dayMap = state.attendance[dt] || {};
         document.getElementById('dailySummaryDate').textContent =
-          formatDate(dt) + ' (' + getDayName(dt) + ')' + (holidayReason ? ' — OFFICIAL HOLIDAY: ' + holidayReason : '');
+          formatDateWithDay(dt) + (holidayReason ? ' — OFFICIAL HOLIDAY: ' + holidayReason : '');
 
         const grid = document.getElementById('dailyCardsGrid');
         const waLines = [
@@ -2277,9 +2469,12 @@ const urgentBox = document.getElementById('urgentFollowupBox');
                     const smsMsg = stripWaMarkdown(waMsg);
                     return (
                       '<div class="bg-white border border-red-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">' +
-                        '<div class="text-xs">' +
-                          '<p class="font-extrabold text-slate-900">' + escapeHtml(s.name) + ' <span class="text-[11px] font-semibold text-slate-500">(' + escapeHtml(s.className) + ' · ' + escapeHtml(s.roll) + ')</span> <span class="ml-1 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">' + item.sk + ' Days</span></p>' +
-                          '<p class="text-slate-600 mt-0.5"><strong>Father:</strong> ' + escapeHtml(s.father || '—') + ' · <strong>Phone:</strong> ' + escapeHtml(phonesList.length ? phonesList.join(' / ') : '—') + '</p>' +
+                        '<div class="text-xs flex items-center gap-2.5 min-w-0">' +
+                          getStudentAvatarHtml(s, 'w-9 h-9 text-xs', 'border border-red-300') +
+                          '<div class="min-w-0">' +
+                            '<p class="font-extrabold text-slate-900">' + escapeHtml(s.name) + ' <span class="text-[11px] font-semibold text-slate-500">(' + escapeHtml(s.className) + ' · ' + escapeHtml(s.roll) + ')</span> <span class="ml-1 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">' + item.sk + ' Days</span></p>' +
+                            '<p class="text-slate-600 mt-0.5"><strong>Father:</strong> ' + escapeHtml(s.father || '—') + ' · <strong>Phone:</strong> ' + escapeHtml(phonesList.length ? phonesList.join(' / ') : '—') + '</p>' +
+                          '</div>' +
                         '</div>' +
                         '<div class="no-print">' +
                           (phonesList.length ? buildPhoneButtonsHtml(phonesList, waMsg, smsMsg, '(' + Math.min(item.sk, 3) + 'D)') : '') +
@@ -2528,7 +2723,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
           return (
             '<tr class="' + (s.left ? 'bg-slate-50 opacity-75' : 'bg-white') + ' hover:bg-blue-50/50 cursor-pointer" data-mprof-roll="' + escapeHtml(s.roll) + '">' +
               '<td class="py-2.5 px-3 text-center font-bold text-[#01224e] bg-[#eff6ff]">' + String(s.sr).padStart(2, '0') + '</td>' +
-              '<td class="py-2.5 px-3 font-bold text-slate-900 hover:underline">' + escapeHtml(s.name) + leftBadge + '</td>' +
+              '<td class="py-2.5 px-3 font-bold text-slate-900 hover:underline"><div class="flex items-center gap-2">' + getStudentAvatarHtml(s, 'w-8 h-8 text-[11px]', 'border border-slate-300') + '<span>' + escapeHtml(s.name) + leftBadge + '</span></div></td>' +
               '<td class="py-2.5 px-3 text-slate-600">' + escapeHtml(s.father) + '</td>' +
               '<td class="py-2.5 px-3 text-center font-bold text-emerald-700">' + p + '</td>' +
               '<td class="py-2.5 px-3 text-center font-bold text-rose-700">' + a + '</td>' +
@@ -3452,7 +3647,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
             return;
           }
           const nextSr = payload.sr || (state.students.filter((x) => x.className === payload.className).reduce((m, x) => Math.max(m, x.sr || 0), 0) + 1);
-          state.students.push(Object.assign({ sr: nextSr, reg: 'ACC-2026-' + String(nextSr).padStart(3, '0'), session: '2026–27', notes: '' }, payload));
+          state.students.push(Object.assign({ sr: nextSr, reg: 'ACC-' + getActiveSessionLabel().slice(0, 4) + '-' + String(nextSr).padStart(3, '0'), session: getActiveSessionLabel(), notes: '' }, payload));
           saveState();
           populateClassSelects();
           document.getElementById('attClass').value = payload.className;
@@ -3466,8 +3661,95 @@ const urgentBox = document.getElementById('urgentFollowupBox');
       });
 
 
-            function printStudentMonthlyPdf(s, ym) {
-              if (!s) return;
+            function getPrintAvatarBoxHtml(s, pxSize, borderHex) {
+              const sz = pxSize || 74;
+              const bd = borderHex || '#f59e0b';
+              const pUrl = (typeof getStudentPhotoUrl === 'function') ? getStudentPhotoUrl(s) : '';
+              if (pUrl) {
+                return '<img src="' + pUrl + '" alt="" style="width:' + sz + 'px;height:' + sz + 'px;border-radius:10px;object-fit:cover;border:3px solid ' + bd + ';flex-shrink:0;display:block;" />';
+              }
+              return '<div style="width:' + sz + 'px;height:' + sz + 'px;border-radius:10px;background:#01224e;color:#fde68a;border:3px solid ' + bd + ';display:flex;align-items:center;justify-content:center;font-size:' + Math.round(sz * 0.34) + 'px;font-weight:900;font-family:Arial,sans-serif;flex-shrink:0;">' + escapeHtml(getInitials(s && s.name)) + '</div>';
+            }
+
+            function getAbhyasLogoDataUrl() {
+              try {
+                const el = document.querySelector('header img[src^="data:image"]');
+                return el ? el.getAttribute('src') : '';
+              } catch (_) { return ''; }
+            }
+            function getPrintLogoHtml(pxSize) {
+              const sz = pxSize || 54;
+              const src = getAbhyasLogoDataUrl();
+              if (!src) return '';
+              return '<div style="width:' + sz + 'px;height:' + sz + 'px;background:#ffffff;border:2px solid #f59e0b;border-radius:10px;padding:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;">' +
+                '<img src="' + src + '" alt="Abhyas Logo" style="max-width:100%;max-height:100%;object-fit:contain;display:block;">' +
+              '</div>';
+            }
+            function getPrintBrandTitleHtml(sizePx) {
+              const fs = sizePx || 22;
+              return '<div style="font-size:' + fs + 'px;font-weight:900;letter-spacing:0.6px;line-height:1.12;margin:0;">' +
+                '<span style="color:#ffffff;">ABHYAS</span> <span style="color:#fbbf24;">COACHING CENTRE</span>' +
+              '</div>';
+            }
+            function getPrintContactStripHtml(padV, fsPx) {
+              const pv = padV || '4px';
+              const fs = fsPx || '10.2px';
+              return '<div style="background:#001a3d;border-top:1px solid rgba(251,191,36,0.45);border-bottom:4px solid #f59e0b;color:#f8fafc;padding:' + pv + ' 14px;font-size:' + fs + ';text-align:center;font-weight:700;letter-spacing:0.2px;line-height:1.3;">' +
+                '<span style="color:#fbbf24;">Director:</span> <b>M.K. YADAV</b> (M.Sc., B.Ed., CTET, STET) · Mob: <b style="color:#fde68a;">8873754760</b>' +
+                ' &nbsp;&nbsp;|&nbsp;&nbsp; ' +
+                '<span style="color:#fbbf24;">Founder &amp; Exam. Controller:</span> <b>S.K. KAPAR</b> (M.Sc., M.Ed., CTET, STET) · Mob: <b style="color:#fde68a;">9525823689</b>' +
+              '</div>';
+            }
+
+            function buildParentMonthlyStyles() {
+              return '@page { size: A4 portrait; margin: 9mm; }' +
+                '* { box-sizing: border-box; }' +
+                'body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; background: #fff; }' +
+                '.pmr-page { page-break-after: always; break-after: page; padding-bottom: 4px; }' +
+                '.pmr-page:last-child { page-break-after: auto; break-after: auto; }' +
+                '.hdr { background: #01224e; color: #fff; padding: 13px 18px 10px; border-radius: 8px 8px 0 0; display:flex; justify-content:space-between; align-items:center; gap: 12px; }' +
+                '.hdr-brand { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }' +
+                '.hdr-div { width:2px; height:48px; background:rgba(251,191,36,0.55); border-radius:2px; flex-shrink:0; }' +
+                '.hdr .sub { font-size: 12px; color: #e2e8f0; margin-top: 3px; font-weight: 600; }' +
+                '.hdr .motto { font-size: 11px; color: #fbbf24; margin-top: 2px; font-weight: 800; letter-spacing: 0.25px; }' +
+                '.badge { background: #fbbf24; color: #01224e; padding: 8px 14px; border-radius: 7px; font-weight: 900; font-size: 11.5px; text-transform: uppercase; text-align:center; white-space:nowrap; line-height: 1.35; box-shadow: inset 0 0 0 1px #d97706; flex-shrink:0; }' +
+                '.badge .badge-sub { display:block; font-size:10.5px; font-weight:800; text-transform:none; border-top:1px solid rgba(1,34,78,0.25); margin-top:3px; padding-top:2px; }' +
+                '.box { border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 12px 15px; margin-top: 12px; display:flex; align-items:center; gap: 15px; background:#f8fafc; }' +
+                '.info-wrap { flex: 1; min-width: 0; }' +
+                '.info-title { font-size: 13.5px; font-weight: 900; color: #01224e; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.4px; }' +
+                '.info-cols { display:flex; align-items:flex-start; gap: 14px; font-size: 13px; line-height: 1.5; }' +
+                '.info-col { flex:1; min-width:0; }' +
+                '.info-col-r { flex:1.05; min-width:0; border-left: 1.5px solid #cbd5e1; padding-left: 14px; }' +
+                '.info-col b, .info-col-r b { color: #0f172a; }' +
+                '.kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 11px; }' +
+                '.kpi { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 9px 4px; text-align: center; }' +
+                '.kpi .lbl { font-size: 9.8px; font-weight: 800; color: #475569; text-transform: uppercase; line-height: 1.2; }' +
+                '.kpi .val { font-size: 21px; font-weight: 900; margin-top: 3px; }' +
+                '.kpi-navy { background: #01224e; color: #fff; border-color: #01224e; } .kpi-navy .lbl { color: #bfdbfe; }' +
+                '.kpi-p { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }' +
+                '.kpi-a { background: #fff1f2; border-color: #fda4af; color: #9f1239; }' +
+                '.kpi-h { background: #fffbeb; border-color: #fcd34d; color: #92400e; }' +
+                '.tbl-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 11px; }' +
+                'table { width: 100%; border-collapse: collapse; font-size: 12.8px; }' +
+                'thead { display: table-header-group; }' +
+                'tr { break-inside: avoid; page-break-inside: avoid; }' +
+                'th { background: #01224e; color: #fff; padding: 6px 8px; border: 1px solid #01224e; text-align: left; font-size: 11.2px; text-transform: uppercase; }' +
+                'td { padding: 5.5px 8px; border: 1px solid #cbd5e1; line-height: 1.25; }' +
+                '.st-p { color: #047857; font-weight: 800; background: #ecfdf5; }' +
+                '.st-a { color: #be123c; font-weight: 800; background: #fff1f2; }' +
+                '.st-h { color: #b45309; font-weight: 800; background: #fffbeb; }' +
+                '.st-empty { color: #94a3b8; }' +
+                '.remark-box { margin-top: 12px; border: 1.5px solid #94a3b8; border-radius: 8px; padding: 9px 14px 11px; background: #ffffff; }' +
+                '.remark-title { font-size: 11.5px; font-weight: 900; color: #01224e; text-transform: uppercase; margin-bottom: 4px; display:flex; justify-content:space-between; align-items:center; }' +
+                '.remark-line { border-bottom: 1px dashed #94a3b8; height: 22px; }' +
+                '.note { margin-top: 12px; font-size: 11.5px; color: #334155; background: #f8fafc; border: 1px dashed #64748b; border-radius: 6px; padding: 8px 12px; line-height: 1.4; }' +
+                '.sig-row { display: flex; justify-content: space-between; margin-top: 64px; padding: 0 6px 2px; font-size: 12.8px; font-weight: 800; color: #0f172a; }' +
+                '.sig-box { border-top: 1.8px solid #01224e; width: 225px; text-align: center; padding-top: 7px; }' +
+                '.nopr { text-align: right; padding: 8px 12px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; margin-bottom: 8px; }' +
+                '@media print { .nopr, .no-print { display: none !important; } }';
+            }
+
+            function buildParentMonthlyPageHtml(s, ym) {
               const useYm = ym || (document.getElementById('monthPicker').value || '2026-12');
               const parts = useYm.split('-');
               const yr = parseInt(parts[0], 10);
@@ -3514,61 +3796,49 @@ const urgentBox = document.getElementById('urgentFollowupBox');
               const streak = getAbsentStreak(s.roll);
               const phonesStr = (s.phones && s.phones.length) ? s.phones.join(' / ') : '—';
               const half = Math.ceil(rows.length / 2);
+              const esc = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
               const buildTableRows = (arr) => arr.map((r) =>
-                '<tr><td style="font-weight:700;">' + r.d + '</td><td>' + r.dow + '</td><td class="' + r.clsName + '">' + r.statusText + '</td></tr>'
+                '<tr><td style="font-weight:800;">' + r.d + '</td><td style="font-weight:700;">' + r.dow + '</td><td class="' + r.clsName + '">' + esc(r.statusText) + '</td></tr>'
               ).join('');
 
-              const esc = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-              const htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(s.name) + ' - ' + esc(monthLabel) + ' Attendance</title>' +
-                '<style>' +
-                '@page { size: A4 portrait; margin: 12mm; }' +
-                'body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; }' +
-                '.hdr { background: #01224e; color: #fff; padding: 14px 18px; border-bottom: 4px solid #f59e0b; border-radius: 6px 6px 0 0; display:flex; justify-content:space-between; align-items:center; }' +
-                '.hdr h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; }' +
-                '.hdr .sub { font-size: 11px; color: #dbeafe; margin-top: 3px; }' +
-                '.hdr .motto { font-size: 10px; color: #fde68a; margin-top: 2px; font-weight: 700; }' +
-                '.badge { background: #f59e0b; color: #01224e; padding: 5px 10px; border-radius: 4px; font-weight: 800; font-size: 11px; text-transform: uppercase; }' +
-                '.box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; margin-top: 10px; }' +
-                '.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 11.5px; }' +
-                '.info-grid b { color: #334155; }' +
-                '.kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }' +
-                '.kpi { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 6px; text-align: center; }' +
-                '.kpi .lbl { font-size: 9px; font-weight: 700; color: #475569; text-transform: uppercase; }' +
-                '.kpi .val { font-size: 16px; font-weight: 800; margin-top: 2px; }' +
-                '.kpi-navy { background: #01224e; color: #fff; border-color: #01224e; } .kpi-navy .lbl { color: #bfdbfe; }' +
-                '.kpi-p { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }' +
-                '.kpi-a { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }' +
-                '.kpi-h { background: #fffbeb; border-color: #fde68a; color: #92400e; }' +
-                '.tbl-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }' +
-                'table { width: 100%; border-collapse: collapse; font-size: 10.5px; }' +
-                'th { background: #f1f5f9; color: #01224e; padding: 5px 6px; border: 1px solid #cbd5e1; text-align: left; font-size: 10px; }' +
-                'td { padding: 4px 6px; border: 1px solid #e2e8f0; }' +
-                '.st-p { color: #047857; font-weight: 700; background: #ecfdf5; }' +
-                '.st-a { color: #be123c; font-weight: 700; background: #fff1f2; }' +
-                '.st-h { color: #b45309; font-weight: 700; background: #fffbeb; }' +
-                '.st-empty { color: #94a3b8; }' +
-                '.note { margin-top: 10px; font-size: 10px; color: #475569; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 5px; padding: 7px 10px; }' +
-                '.sig-row { display: flex; justify-content: space-between; margin-top: 38px; font-size: 11px; font-weight: 700; color: #334155; }' +
-                '.sig-box { border-top: 1px solid #475569; width: 190px; text-align: center; padding-top: 5px; }' +
-                '@media print { .no-print { display: none; } }' +
-                '</style></head><body>' +
+              const pctNum = (pCnt + aCnt) > 0 ? Math.round((pCnt / (pCnt + aCnt)) * 100) : 0;
+              const perfLabel = pctNum >= 90 ? 'EXCELLENT' : (pctNum >= 75 ? 'GOOD / REGULAR' : 'NEEDS IMPROVEMENT');
+              const perfColor = pctNum >= 90 ? '#065f46' : (pctNum >= 75 ? '#1d4ed8' : '#b91c1c');
+              return '<div class="pmr-page">' +
                 '<div class="hdr">' +
-                  '<div><h1>ABHYAS COACHING CENTRE</h1><div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103 · Session: 2026–27</div><div class="motto">Discipline ➜ Hard Work ➜ Process ➜ Success</div></div>' +
-                  '<div class="badge">Parent Report<br>' + esc(monthLabel) + '</div>' +
+                  '<div class="hdr-brand">' +
+                    getPrintLogoHtml(54) +
+                    '<div class="hdr-div"></div>' +
+                    '<div style="min-width:0;">' +
+                      getPrintBrandTitleHtml(21) +
+                      '<div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div>' +
+                      '<div class="motto">Discipline ➜ Hard Work ➜ Process ➜ Success</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="badge">Student Attendance Report<span class="badge-sub">' + esc(monthLabel) + ' &nbsp;|&nbsp; Session: ' + esc(getActiveSessionLabel()) + '</span></div>' +
                 '</div>' +
+                getPrintContactStripHtml('4px', '10.2px') +
                 '<div class="box">' +
-                  '<div style="font-size:11px;font-weight:800;color:#01224e;text-transform:uppercase;margin-bottom:6px;">Student Monthly Attendance Report</div>' +
-                  '<div class="info-grid">' +
-                    '<div><b>Student Name:</b> ' + esc(s.name) + (s.left ? ' (LEFT)' : '') + '</div>' +
-                    '<div><b>Class &amp; Batch:</b> ' + esc(s.className) + ' (' + esc(s.batch || 'Regular') + ')</div>' +
-                    '<div><b>Roll No. / Reg. No.:</b> ' + esc(s.roll) + ' · ' + esc(s.reg || '—') + '</div>' +
-                    '<div><b>Mobile No(s):</b> ' + esc(phonesStr) + '</div>' +
-                    '<div><b>Father&#39;s Name:</b> ' + esc(s.father || '—') + '</div>' +
-                    '<div><b>Mother&#39;s Name:</b> ' + esc(s.mother || '—') + '</div>' +
+                  getPrintAvatarBoxHtml(s, 84, '#f59e0b') +
+                  '<div class="info-wrap">' +
+                    '<div class="info-title">Student Monthly Attendance Report</div>' +
+                    '<div class="info-cols">' +
+                      '<div class="info-col">' +
+                        '<div><b>Student Name :</b> ' + esc(s.name) + (s.left ? ' (LEFT)' : '') + '</div>' +
+                        '<div><b>Roll / Reg. No. :</b> ' + esc(s.roll) + ' · ' + esc(s.reg || '—') + '</div>' +
+                        '<div><b>Father&#39;s Name :</b> ' + esc(s.father || '—') + '</div>' +
+                      '</div>' +
+                      '<div class="info-col-r">' +
+                        '<div><b>Class :</b> ' + esc(s.className) + '</div>' +
+                        '<div><b>Batch :</b> ' + esc(s.batch || 'Regular') + '</div>' +
+                        '<div><b>Mobile No. :</b> ' + esc(phonesStr) + '</div>' +
+                        '<div><b>Mother&#39;s Name :</b> ' + esc(s.mother || '—') + '</div>' +
+                      '</div>' +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
                 '<div class="kpi-grid">' +
-                  '<div class="kpi kpi-navy"><div class="lbl">Total Classes Held</div><div class="val">' + heldDays + '</div></div>' +
+                  '<div class="kpi kpi-navy"><div class="lbl">Classes Held</div><div class="val">' + heldDays + '</div></div>' +
                   '<div class="kpi kpi-p"><div class="lbl">Present</div><div class="val">' + pCnt + '</div></div>' +
                   '<div class="kpi kpi-a"><div class="lbl">Absent</div><div class="val">' + aCnt + '</div></div>' +
                   '<div class="kpi kpi-h"><div class="lbl">Holidays</div><div class="val">' + hCnt + '</div></div>' +
@@ -3576,15 +3846,56 @@ const urgentBox = document.getElementById('urgentFollowupBox');
                   '<div class="kpi"><div class="lbl">Absent Streak</div><div class="val">' + streak + '</div></div>' +
                 '</div>' +
                 '<div class="tbl-wrap">' +
-                  '<table><thead><tr><th style="width:40px;">Date</th><th style="width:45px;">Day</th><th>Status</th></tr></thead><tbody>' + buildTableRows(rows.slice(0, half)) + '</tbody></table>' +
-                  '<table><thead><tr><th style="width:40px;">Date</th><th style="width:45px;">Day</th><th>Status</th></tr></thead><tbody>' + buildTableRows(rows.slice(half)) + '</tbody></table>' +
+                  '<table><thead><tr><th style="width:46px;">Date</th><th style="width:52px;">Day</th><th>Status</th></tr></thead><tbody>' + buildTableRows(rows.slice(0, half)) + '</tbody></table>' +
+                  '<table><thead><tr><th style="width:46px;">Date</th><th style="width:52px;">Day</th><th>Status</th></tr></thead><tbody>' + buildTableRows(rows.slice(half)) + '</tbody></table>' +
                 '</div>' +
-                '<div class="note"><b>Note for Parents:</b> Regular attendance is essential for consistent board exam preparation. Please sign below and encourage your ward to attend all scheduled classes on time. (Weekly Holiday: Monday)</div>' +
-                '<div class="sig-row"><div class="sig-box">Parent / Guardian Signature</div><div class="sig-box">Class Teacher / Director</div></div>' +
-                '<script>window.onload=function(){window.print();};</' + 'script>' +
-                '</body></html>';
+                '<div class="remark-box">' +
+                  '<div class="remark-title"><span>Attendance Status &amp; Teacher Remark</span><span style="color:' + perfColor + ';font-size:12px;">● ' + perfLabel + ' (' + pct + ')</span></div>' +
+                  '<div class="remark-line"></div>' +
+                  '<div class="remark-line"></div>' +
+                  '<div class="remark-line"></div>' +
+                '</div>' +
+                '<div class="note"><b>Note:</b> Regular attendance is essential for strong board exam preparation. Weekly Holiday: Monday. Keep this report safe for monthly review.</div>' +
+                '<div class="sig-row"><div class="sig-box">Parent / Guardian Signature</div><div class="sig-box">Director Signature</div></div>' +
+              '</div>';
+            }
 
-              const win = window.open('', '_blank', 'width=850,height=1050');
+            function printStudentMonthlyPdf(s, ym) {
+              if (!s) return;
+              const useYm = ym || (document.getElementById('monthPicker').value || '2026-12');
+              const esc = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+              const htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(s.name) + ' - ' + esc(formatMonth(useYm)) + ' Attendance</title>' +
+                '<style>' + buildParentMonthlyStyles() + '</style></head><body>' +
+                '<div class="nopr"><button onclick="window.print()" style="background:#01224e;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:800;font-size:13px;cursor:pointer;">Print / Save as PDF (A4)</button></div>' +
+                buildParentMonthlyPageHtml(s, useYm) +
+                '</body></html>';
+              const win = window.open('', '_blank', 'width=880,height=1050');
+              if (win) {
+                win.document.open();
+                win.document.write(htmlDoc);
+                win.document.close();
+              } else {
+                showToast('Popup blocked — please allow popups to print PDF');
+              }
+            }
+
+            function printMultipleStudentsMonthlyPdf(studentsArr, ym, titleLabel) {
+              if (!Array.isArray(studentsArr) || !studentsArr.length) {
+                showToast('No students selected to print.');
+                return;
+              }
+              const useYm = ym || (document.getElementById('monthPicker').value || '2026-12');
+              const esc = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+              const pagesHtml = studentsArr.map((st) => buildParentMonthlyPageHtml(st, useYm)).join('');
+              const htmlDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(titleLabel || ('Bulk Monthly Reports - ' + formatMonth(useYm))) + '</title>' +
+                '<style>' + buildParentMonthlyStyles() + '</style></head><body>' +
+                '<div class="nopr" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+                  '<span style="font-size:13px;font-weight:800;color:#01224e;">' + esc(titleLabel || 'Monthly Reports') + ' — ' + studentsArr.length + ' A4 Pages (1 Student / Page)</span>' +
+                  '<button onclick="window.print()" style="background:#01224e;color:#fde68a;border:none;padding:8px 16px;border-radius:6px;font-weight:800;font-size:13px;cursor:pointer;">Print All / Save PDF (' + studentsArr.length + ')</button>' +
+                '</div>' +
+                pagesHtml +
+                '</body></html>';
+              const win = window.open('', '_blank', 'width=920,height=1050');
               if (win) {
                 win.document.open();
                 win.document.write(htmlDoc);
@@ -3613,56 +3924,62 @@ const urgentBox = document.getElementById('urgentFollowupBox');
         }
 
         const thDays = dayMeta.map((m) =>
-          '<th style="border:1px solid #cbd5e1;padding:2px 3px;font-size:9px;text-align:center;background:' + (m.hr ? '#fef3c7' : '#f1f5f9') + ';">' + m.d + '</th>'
+          '<th style="border:1px solid #94a3b8;padding:5px 3px;font-size:11px;text-align:center;background:' + (m.hr ? '#fef3c7' : '#e2e8f0') + ';">' + m.d + '</th>'
         ).join('');
 
         const bodyRows = students.map((s) => {
           let p = 0, a = 0;
           const tds = dayMeta.map((m) => {
-            if (m.hr) return '<td style="border:1px solid #cbd5e1;padding:2px;font-size:8px;text-align:center;background:#fef3c7;color:#92400e;font-weight:700;">H</td>';
+            if (m.hr) return '<td style="border:1px solid #cbd5e1;padding:5px 2px;font-size:10.5px;text-align:center;background:#fef3c7;color:#92400e;font-weight:800;">H</td>';
             const st = state.attendance[m.iso] && state.attendance[m.iso][s.roll];
-            if (st === 'P') { p++; return '<td style="border:1px solid #cbd5e1;padding:2px;font-size:8px;text-align:center;background:#dcfce7;color:#166534;font-weight:700;">P</td>'; }
-            if (st === 'A') { a++; return '<td style="border:1px solid #cbd5e1;padding:2px;font-size:8px;text-align:center;background:#fee2e2;color:#991b1b;font-weight:700;">A</td>'; }
-            return '<td style="border:1px solid #cbd5e1;padding:2px;font-size:8px;text-align:center;color:#94a3b8;">·</td>';
+            if (st === 'P') { p++; return '<td style="border:1px solid #cbd5e1;padding:5px 2px;font-size:10.5px;text-align:center;background:#dcfce7;color:#166534;font-weight:800;">P</td>'; }
+            if (st === 'A') { a++; return '<td style="border:1px solid #cbd5e1;padding:5px 2px;font-size:10.5px;text-align:center;background:#fee2e2;color:#991b1b;font-weight:800;">A</td>'; }
+            return '<td style="border:1px solid #cbd5e1;padding:4px 2px;font-size:9.5px;text-align:center;color:#94a3b8;">·</td>';
           }).join('');
           const tot = p + a;
           const pct = tot > 0 ? Math.round((p / tot) * 100) + '%' : '—';
           return '<tr>' +
-            '<td style="border:1px solid #cbd5e1;padding:2px 4px;font-size:9px;text-align:center;font-weight:700;background:#eff6ff;">' + String(s.sr).padStart(2, '0') + '</td>' +
-            '<td style="border:1px solid #cbd5e1;padding:2px 4px;font-size:9px;white-space:nowrap;">' + escapeHtml(s.roll) + '</td>' +
-            '<td style="border:1px solid #cbd5e1;padding:2px 5px;font-size:9px;font-weight:700;white-space:nowrap;">' + escapeHtml(s.name) + '</td>' +
+            '<td style="border:1px solid #cbd5e1;padding:4px 5px;font-size:10.5px;text-align:center;font-weight:800;background:#eff6ff;">' + String(s.sr).padStart(2, '0') + '</td>' +
+            '<td style="border:1px solid #cbd5e1;padding:4px 5px;font-size:10px;white-space:nowrap;font-weight:700;">' + escapeHtml(s.roll) + '</td>' +
+            '<td style="border:1px solid #cbd5e1;padding:5px 7px;font-size:11.5px;font-weight:800;white-space:nowrap;">' + escapeHtml(s.name) + '</td>' +
             tds +
-            '<td style="border:1px solid #cbd5e1;padding:2px 3px;font-size:9px;text-align:center;font-weight:700;color:#166534;">' + p + '</td>' +
-            '<td style="border:1px solid #cbd5e1;padding:2px 3px;font-size:9px;text-align:center;font-weight:700;color:#991b1b;">' + a + '</td>' +
-            '<td style="border:1px solid #cbd5e1;padding:2px 3px;font-size:9px;text-align:center;font-weight:700;">' + tot + '</td>' +
-            '<td style="border:1px solid #cbd5e1;padding:2px 3px;font-size:9px;text-align:center;font-weight:800;">' + pct + '</td>' +
+            '<td style="border:1px solid #cbd5e1;padding:4px 4px;font-size:10.5px;text-align:center;font-weight:800;color:#166534;">' + p + '</td>' +
+            '<td style="border:1px solid #cbd5e1;padding:4px 4px;font-size:10.5px;text-align:center;font-weight:800;color:#991b1b;">' + a + '</td>' +
+            '<td style="border:1px solid #cbd5e1;padding:4px 4px;font-size:10.5px;text-align:center;font-weight:800;">' + tot + '</td>' +
+            '<td style="border:1px solid #cbd5e1;padding:4px 4px;font-size:10.5px;text-align:center;font-weight:900;">' + pct + '</td>' +
           '</tr>';
         }).join('');
 
         const docHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Abhyas Monthly Register - ' + escapeHtml(cls) + ' ' + escapeHtml(formatMonth(month)) + '</title>' +
-          '<style>@page{size:A4 landscape;margin:8mm;}body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:8px;}table{border-collapse:collapse;width:100%;}@media print{button{display:none!important;}}</style></head><body>' +
-          '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #01224e;padding-bottom:6px;margin-bottom:8px;">' +
-            '<div>' +
-              '<div style="font-size:18px;font-weight:900;color:#01224e;">ABHYAS COACHING CENTRE</div>' +
-              '<div style="font-size:10px;color:#475569;">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div>' +
+          '<style>@page{size:A4 landscape;margin:10mm;}*{box-sizing:border-box;}body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:10px 12px;}table{border-collapse:collapse;width:100%;}thead{display:table-header-group;}tr{break-inside:avoid;page-break-inside:avoid;}@media print{.nopr{display:none!important;}body{padding:0;}}</style></head><body>' +
+          '<div class="nopr" style="text-align:right;margin-bottom:8px;"><button onclick="window.print()" style="padding:8px 16px;background:#01224e;color:#fde68a;border:none;border-radius:6px;font-weight:800;font-size:13px;cursor:pointer;">Print / Save as PDF (A4)</button></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;background:#01224e;color:#fff;padding:10px 14px 8px;border-radius:6px 6px 0 0;gap:12px;">' +
+            '<div style="display:flex;align-items:center;gap:11px;">' +
+              getPrintLogoHtml(44) +
+              '<div style="width:2px;height:40px;background:rgba(251,191,36,0.55);"></div>' +
+              '<div>' +
+                getPrintBrandTitleHtml(19) +
+                '<div style="font-size:11px;color:#dbeafe;margin-top:2px;">New Market, Bochahan, Muzaffarpur, Bihar – 843103 · Session: ' + escapeHtml(getActiveSessionLabel()) + '</div>' +
+              '</div>' +
             '</div>' +
-            '<div style="text-align:right;font-size:11px;">' +
-              '<div style="font-weight:800;color:#01224e;">' + escapeHtml(cls) + ' — ' + escapeHtml(formatMonth(month)) + '</div>' +
-              '<div style="font-size:10px;color:#334155;">Active: ' + students.length + ' · Classes Held: ' + heldDays + ' · Holidays: ' + holDays + '</div>' +
+            '<div style="text-align:right;font-size:12px;">' +
+              '<div style="font-weight:900;color:#fde68a;">' + escapeHtml(cls) + ' — ' + escapeHtml(formatMonth(month)) + '</div>' +
+              '<div style="font-size:11px;color:#e2e8f0;">Active: ' + students.length + ' · Classes Held: ' + heldDays + ' · Holidays: ' + holDays + '</div>' +
             '</div>' +
           '</div>' +
-          '<button onclick="window.print()" style="margin-bottom:8px;padding:6px 14px;background:#01224e;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Print / Save as PDF</button>' +
+          getPrintContactStripHtml('4px', '10px') +
+          '<div style="height:8px;"></div>' +
           '<table><thead><tr>' +
-            '<th style="border:1px solid #cbd5e1;padding:3px;font-size:9px;background:#e2e8f0;">Sr</th>' +
-            '<th style="border:1px solid #cbd5e1;padding:3px;font-size:9px;background:#e2e8f0;">Roll</th>' +
-            '<th style="border:1px solid #cbd5e1;padding:3px;font-size:9px;background:#e2e8f0;text-align:left;">Student Name</th>' +
+            '<th style="border:1px solid #94a3b8;padding:5px 4px;font-size:10.5px;background:#e2e8f0;">Sr</th>' +
+            '<th style="border:1px solid #94a3b8;padding:5px 4px;font-size:10.5px;background:#e2e8f0;">Roll</th>' +
+            '<th style="border:1px solid #94a3b8;padding:5px 6px;font-size:10.5px;background:#e2e8f0;text-align:left;">Student Name</th>' +
             thDays +
-            '<th style="border:1px solid #cbd5e1;padding:3px;font-size:9px;background:#dcfce7;">P</th>' +
-            '<th style="border:1px solid #cbd5e1;padding:3px;font-size:9px;background:#fee2e2;">A</th>' +
-            '<th style="border:1px solid #cbd5e1;padding:3px;font-size:9px;background:#e2e8f0;">Tot</th>' +
-            '<th style="border:1px solid #cbd5e1;padding:3px;font-size:9px;background:#dbeafe;">%</th>' +
+            '<th style="border:1px solid #94a3b8;padding:5px 4px;font-size:10.5px;background:#dcfce7;">P</th>' +
+            '<th style="border:1px solid #94a3b8;padding:5px 4px;font-size:10.5px;background:#fee2e2;">A</th>' +
+            '<th style="border:1px solid #94a3b8;padding:5px 4px;font-size:10.5px;background:#e2e8f0;">Tot</th>' +
+            '<th style="border:1px solid #94a3b8;padding:5px 4px;font-size:10.5px;background:#dbeafe;">%</th>' +
           '</tr></thead><tbody>' + bodyRows + '</tbody></table>' +
-          '<div style="margin-top:8px;font-size:9px;color:#64748b;display:flex;justify-content:space-between;">' +
+          '<div style="margin-top:10px;font-size:11px;color:#475569;display:flex;justify-content:space-between;font-weight:700;">' +
             '<span>Legend: P = Present · A = Absent · H = Holiday / Weekly Off (Monday)</span>' +
             '<span>Discipline ➜ Hard Work ➜ Process ➜ Success</span>' +
           '</div></body></html>';
@@ -3721,8 +4038,8 @@ const urgentBox = document.getElementById('urgentFollowupBox');
             gResults.innerHTML = hits.map((s) => {
               const pArr = (typeof getStudentPhones === 'function') ? getStudentPhones(s) : (s.phones || []);
               return '<button type="button" data-gs-roll="' + escapeHtml(s.roll) + '" class="w-full text-left px-4 py-2.5 hover:bg-blue-50 flex items-center justify-between gap-2 transition">' +
-                '<div><div class="text-xs sm:text-sm font-bold text-slate-900">' + escapeHtml(s.name) + (s.left ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">LEFT</span>' : '') + '</div>' +
-                '<div class="text-[11px] text-slate-500">' + escapeHtml(s.className) + (s.batch ? ' · ' + escapeHtml(s.batch) : '') + (s.father ? ' · F: ' + escapeHtml(s.father) : '') + '</div></div>' +
+                '<div class="flex items-center gap-2.5 min-w-0">' + getStudentAvatarHtml(s, 'w-8 h-8 text-[11px]', 'border border-slate-300') + '<div class="min-w-0"><div class="text-xs sm:text-sm font-bold text-slate-900 truncate">' + escapeHtml(s.name) + (s.left ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">LEFT</span>' : '') + '</div>' +
+                '<div class="text-[11px] text-slate-500 truncate">' + escapeHtml(s.className) + (s.batch ? ' · ' + escapeHtml(s.batch) : '') + (s.father ? ' · F: ' + escapeHtml(s.father) : '') + '</div></div></div>' +
                 '<div class="text-[11px] font-bold text-blue-700 whitespace-nowrap">' + escapeHtml(pArr[0] || '—') + '</div>' +
               '</button>';
             }).join('');
@@ -3885,20 +4202,26 @@ const urgentBox = document.getElementById('urgentFollowupBox');
           '<style>' +
           '@page { size: A4 portrait; margin: 10mm; }' +
           'body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }' +
-          '.hdr { background: #01224e; color: #fff; padding: 12px 16px; border-bottom: 4px solid #f59e0b; border-radius: 5px 5px 0 0; display:flex; justify-content:space-between; align-items:center; }' +
-          '.hdr h1 { margin:0; font-size:18px; } .sub { font-size:10.5px; color:#dbeafe; margin-top:2px; }' +
-          '.tag { background:#f59e0b; color:#01224e; padding:4px 9px; border-radius:4px; font-weight:800; font-size:10px; text-transform:uppercase; text-align:right; }' +
-          '.meta { font-size:11px; font-weight:700; color:#334155; padding:7px 2px; display:flex; justify-content:space-between; }' +
-          'table { width:100%; border-collapse:collapse; font-size:10px; }' +
-          'th { background:#01224e; color:#fff; padding:5px 6px; border:1px solid #01224e; text-align:left; font-size:9.5px; text-transform:uppercase; }' +
-          'td { padding:4px 6px; border:1px solid #cbd5e1; vertical-align:top; }' +
+          '.hdr { background: #01224e; color: #fff; padding: 12px 16px 9px; border-radius: 6px 6px 0 0; display:flex; justify-content:space-between; align-items:center; gap:12px; }' +
+          '.hdr-brand { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }' +
+          '.hdr-div { width:2px; height:44px; background:rgba(251,191,36,0.55); flex-shrink:0; }' +
+          '.sub { font-size:11.5px; color:#dbeafe; margin-top:2px; }' +
+          '.tag { background:#fbbf24; color:#01224e; padding:7px 12px; border-radius:6px; font-weight:900; font-size:11.5px; text-transform:uppercase; text-align:center; white-space:nowrap; }' +
+          '.meta { font-size:13px; font-weight:700; color:#334155; padding:8px 2px; display:flex; justify-content:space-between; }' +
+          'table { width:100%; border-collapse:collapse; font-size:13.5px; }' +
+          'thead { display:table-header-group; } tr { break-inside:avoid; page-break-inside:avoid; }' +
+          'th { background:#01224e; color:#fff; padding:7.5px 8px; border:1px solid #01224e; text-align:left; font-size:12px; text-transform:uppercase; }' +
+          'td { padding:7.5px 8px; border:1px solid #94a3b8; vertical-align:top; line-height:1.35; }' +
           'tr:nth-child(even) td { background:#f8fafc; }' +
+          '.ftr { margin-top:16px; display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#334155; }' +
           '</style></head><body>' +
-          '<div class="hdr"><div><h1>ABHYAS COACHING CENTRE</h1><div class="sub">New Market, Bochahan, Muzaffarpur, Bihar &#8211; 843103 &#183; Session: 2026&#8211;27</div></div>' +
+          '<div class="hdr"><div class="hdr-brand">' + getPrintLogoHtml(48) + '<div class="hdr-div"></div><div>' + getPrintBrandTitleHtml(20) + '<div class="sub">New Market, Bochahan, Muzaffarpur, Bihar &#8211; 843103 &#183; Session: ' + esc(getActiveSessionLabel()) + '</div></div></div>' +
           '<div class="tag">Contact Directory<br>' + esc(cls) + '</div></div>' +
-          '<div class="meta"><span>Active Students: ' + students.length + '</span><span>Date: ' + esc(formatDate(selectedDate)) + '</span></div>' +
-          '<table><thead><tr><th style="width:28px;text-align:center;">Sr.</th><th style="width:72px;">Roll No.</th><th>Student Name</th><th>Father&#39;s Name</th><th style="width:128px;">Mobile No(s)</th><th>Address</th></tr></thead>' +
+          getPrintContactStripHtml('4px', '10px') +
+          '<div class="meta"><span>Active Students: ' + students.length + '</span><span>Date: ' + esc(formatDateWithDay(selectedDate)) + '</span></div>' +
+          '<table><thead><tr><th style="width:34px;text-align:center;">Sr.</th><th style="width:82px;">Roll No.</th><th>Student Name</th><th>Father&#39;s Name</th><th style="width:142px;">Mobile No(s)</th><th>Address</th></tr></thead>' +
           '<tbody>' + (rowsHtml || '<tr><td colspan="6" style="text-align:center;padding:12px;">No active students in this class.</td></tr>') + '</tbody></table>' +
+          '<div class="ftr"><span>Session ' + esc(getActiveSessionLabel()) + '</span><span>Director Signature: ______________________</span></div>' +
           '<script>window.onload=function(){window.print();};</' + 'script></body></html>';
         const win = window.open('', '_blank', 'width=850,height=1050');
         if (win) { win.document.open(); win.document.write(docHtml); win.document.close(); }
@@ -4198,43 +4521,138 @@ const urgentBox = document.getElementById('urgentFollowupBox');
           else if (!hr && rec[s.roll] === 'A') aCnt++;
         }
         const pct = (pCnt + aCnt) > 0 ? Math.round((pCnt / (pCnt + aCnt)) * 100) + '%' : '—';
+        const srPad = String(s.sr || 1).padStart(3, '0');
+        const certId = 'ACC-SOM-' + yr + '-' + srPad;
         const esc = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const qrPayload = 'Abhyas Coaching Centre | Cert: ' + certId + ' | Name: ' + (s.name || '') + ' | Roll: ' + (s.roll || '') + ' | Class: ' + (s.className || '') + ' | Month: ' + mLabel + ' | Present: ' + pCnt + '/' + held + ' (' + pct + ') | Session: ' + getActiveSessionLabel();
+        const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=1&color=01224e&data=' + encodeURIComponent(qrPayload);
+
+        const topWaveSvg = '<svg viewBox="0 0 1120 68" preserveAspectRatio="none" style="width:100%;height:30px;display:block;" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><linearGradient id="gTop" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f59e0b"/><stop offset="28%" stop-color="#fde047"/><stop offset="50%" stop-color="#b45309"/><stop offset="76%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>' +
+          '<path d="M0,0 L1120,0 L1120,40 C940,6 760,2 560,2 C360,2 180,6 0,40 Z" fill="#01224e"/>' +
+          '<path d="M0,22 C120,0 240,16 330,4 C220,22 105,10 0,54 Z" fill="url(#gTop)"/>' +
+          '<path d="M1120,22 C1000,0 880,16 790,4 C900,22 1015,10 1120,54 Z" fill="url(#gTop)"/>' +
+          '<path d="M0,52 C100,20 200,12 280,18 C185,26 85,34 0,68 Z" fill="#01224e"/>' +
+          '<path d="M1120,52 C1020,20 920,12 840,18 C935,26 1035,34 1120,68 Z" fill="#01224e"/>' +
+          '</svg>';
+
+        const botLeftSvg = '<svg width="96" height="86" viewBox="0 0 96 86" style="position:absolute;left:0;bottom:0;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><linearGradient id="gBL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>' +
+          '<polygon points="0,0 96,86 0,86" fill="#01224e"/><polygon points="0,16 74,86 44,86 0,44" fill="url(#gBL)"/><polygon points="0,50 38,86 0,86" fill="#01224e"/></svg>';
+
+        const botRightSvg = '<svg width="96" height="86" viewBox="0 0 96 86" style="position:absolute;right:0;bottom:0;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><linearGradient id="gBR" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>' +
+          '<polygon points="96,0 0,86 96,86" fill="#01224e"/><polygon points="96,16 22,86 52,86 96,44" fill="url(#gBR)"/><polygon points="96,50 58,86 96,86" fill="#01224e"/></svg>';
+
+        const ribbonBannerSvg = '<svg width="630" height="82" viewBox="0 0 650 88" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><linearGradient id="goldRib" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>' +
+          '<linearGradient id="navyRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#001a3d"/><stop offset="50%" stop-color="#063169"/><stop offset="100%" stop-color="#001a3d"/></linearGradient></defs>' +
+          '<polygon points="10,24 102,20 102,72 10,80 34,52" fill="url(#goldRib)" stroke="#92400e" stroke-width="1.5"/>' +
+          '<polygon points="640,24 548,20 548,72 640,80 616,52" fill="url(#goldRib)" stroke="#92400e" stroke-width="1.5"/>' +
+          '<path d="M90,22 Q325,-12 560,22 L560,68 Q325,36 90,68 Z" fill="url(#navyRib)" stroke="url(#goldRib)" stroke-width="4.5"/>' +
+          '<text x="325" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="900" letter-spacing="2.2" fill="#fde047">★ STAR OF THE MONTH ★</text></svg>';
+
+        const trophyMedalSvg = '<svg width="112" height="148" viewBox="0 0 120 158" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="medGold" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></radialGradient><linearGradient id="ribGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><polygon points="34,88 12,148 38,134 55,152 60,92" fill="#01224e" stroke="url(#ribGold)" stroke-width="3.2" stroke-linejoin="round"/><polygon points="86,88 108,148 82,134 65,152 60,92" fill="#01224e" stroke="url(#ribGold)" stroke-width="3.2" stroke-linejoin="round"/><polygon points="112.0,56.0 106.1,62.1 110.2,69.5 103.0,73.8 105.0,82.0 96.9,84.3 96.8,92.8 88.3,92.9 86.0,101.0 77.8,99.0 73.5,106.2 66.1,102.1 60.0,108.0 53.9,102.1 46.5,106.2 42.2,99.0 34.0,101.0 31.7,92.9 23.2,92.8 23.1,84.3 15.0,82.0 17.0,73.8 9.8,69.5 13.9,62.1 8.0,56.0 13.9,49.9 9.8,42.5 17.0,38.2 15.0,30.0 23.1,27.7 23.2,19.2 31.7,19.1 34.0,11.0 42.2,13.0 46.5,5.8 53.9,9.9 60.0,4.0 66.1,9.9 73.5,5.8 77.8,13.0 86.0,11.0 88.3,19.1 96.8,19.2 96.9,27.7 105.0,30.0 103.0,38.2 110.2,42.5 106.1,49.9" fill="url(#medGold)" stroke="#92400e" stroke-width="1.6"/><circle cx="60" cy="56" r="41" fill="none" stroke="#fef08a" stroke-width="1.8"/><circle cx="60" cy="56" r="36" fill="#01224e" stroke="#f59e0b" stroke-width="2.2"/><ellipse cx="45.2" cy="79.7" rx="4.2" ry="1.9" transform="rotate(177 45.2 79.7)" fill="#fde047"/><ellipse cx="38.7" cy="74.1" rx="4.2" ry="1.9" transform="rotate(195 38.7 74.1)" fill="#fde047"/><ellipse cx="34.2" cy="66.9" rx="4.2" ry="1.9" transform="rotate(212 34.2 66.9)" fill="#fde047"/><ellipse cx="32.1" cy="58.5" rx="4.2" ry="1.9" transform="rotate(230 32.1 58.5)" fill="#fde047"/><ellipse cx="32.7" cy="50.0" rx="4.2" ry="1.9" transform="rotate(247 32.7 50.0)" fill="#fde047"/><ellipse cx="35.8" cy="42.0" rx="4.2" ry="1.9" transform="rotate(265 35.8 42.0)" fill="#fde047"/><ellipse cx="74.8" cy="79.7" rx="4.2" ry="1.9" transform="rotate(3 74.8 79.7)" fill="#fde047"/><ellipse cx="81.3" cy="74.1" rx="4.2" ry="1.9" transform="rotate(-15 81.3 74.1)" fill="#fde047"/><ellipse cx="85.8" cy="66.9" rx="4.2" ry="1.9" transform="rotate(-32 85.8 66.9)" fill="#fde047"/><ellipse cx="87.9" cy="58.5" rx="4.2" ry="1.9" transform="rotate(-50 87.9 58.5)" fill="#fde047"/><ellipse cx="87.3" cy="50.0" rx="4.2" ry="1.9" transform="rotate(-67 87.3 50.0)" fill="#fde047"/><ellipse cx="84.2" cy="42.0" rx="4.2" ry="1.9" transform="rotate(-85 84.2 42.0)" fill="#fde047"/><path d="M46 37h28v11c0 8.2-6.2 15-14 15s-14-6.8-14-15v-11z" fill="url(#medGold)" stroke="#fef08a" stroke-width="1"/><path d="M46 41h-7c0 6.5 2.8 10.5 7 11.5M74 41h7c0 6.5-2.8 10.5-7 11.5" fill="none" stroke="url(#medGold)" stroke-width="3" stroke-linecap="round"/><rect x="56" y="63" width="8" height="8.5" fill="url(#medGold)"/><rect x="48" y="71" width="24" height="5" rx="2" fill="#fde047" stroke="#b45309" stroke-width="0.9"/></svg>';
+        const laurelL = '<svg width="76" height="136" viewBox="0 0 76 136" xmlns="http://www.w3.org/2000/svg"><path d="M68,128 C26,112 10,74 22,12" fill="none" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/><path d="M-8.0,0 Q0,-4.4 8.0,0 Q0,4.4 -8.0,0 Z" transform="translate(47.0,118.0) rotate(-152.0)" fill="#d97706"/><path d="M-7.4,0 Q0,-4.0 7.4,0 Q0,4.0 -7.4,0 Z" transform="translate(61.0,121.0) rotate(-62.0)" fill="#b45309"/><path d="M-9.0,0 Q0,-4.8 9.0,0 Q0,4.8 -9.0,0 Z" transform="translate(34.0,106.0) rotate(-142.0)" fill="#d97706"/><path d="M-8.3,0 Q0,-4.3 8.3,0 Q0,4.3 -8.3,0 Z" transform="translate(48.0,109.0) rotate(-52.0)" fill="#b45309"/><path d="M-9.5,0 Q0,-5.0 9.5,0 Q0,5.0 -9.5,0 Z" transform="translate(23.0,91.0) rotate(-132.0)" fill="#d97706"/><path d="M-8.7,0 Q0,-4.5 8.7,0 Q0,4.5 -8.7,0 Z" transform="translate(37.0,94.0) rotate(-40.0)" fill="#b45309"/><path d="M-9.5,0 Q0,-5.0 9.5,0 Q0,5.0 -9.5,0 Z" transform="translate(15.0,74.0) rotate(-120.0)" fill="#d97706"/><path d="M-8.7,0 Q0,-4.5 8.7,0 Q0,4.5 -8.7,0 Z" transform="translate(29.0,77.0) rotate(-28.0)" fill="#b45309"/><path d="M-9.0,0 Q0,-4.7 9.0,0 Q0,4.7 -9.0,0 Z" transform="translate(10.0,56.0) rotate(-108.0)" fill="#d97706"/><path d="M-8.3,0 Q0,-4.2 8.3,0 Q0,4.2 -8.3,0 Z" transform="translate(24.0,59.0) rotate(-16.0)" fill="#b45309"/><path d="M-8.5,0 Q0,-4.4 8.5,0 Q0,4.4 -8.5,0 Z" transform="translate(9.0,38.0) rotate(-95.0)" fill="#d97706"/><path d="M-7.8,0 Q0,-4.0 7.8,0 Q0,4.0 -7.8,0 Z" transform="translate(23.0,41.0) rotate(-4.0)" fill="#b45309"/><path d="M-7.5,0 Q0,-4.0 7.5,0 Q0,4.0 -7.5,0 Z" transform="translate(12.0,22.0) rotate(-82.0)" fill="#d97706"/><path d="M-6.9,0 Q0,-3.6 6.9,0 Q0,3.6 -6.9,0 Z" transform="translate(26.0,25.0) rotate(8.0)" fill="#b45309"/><path d="M-7.5,0 Q0,-3.8 7.5,0 Q0,3.8 -7.5,0 Z" transform="translate(22.0,9.0) rotate(-76.0)" fill="#f59e0b"/></svg>';
+        const laurelR = '<svg width="76" height="136" viewBox="0 0 76 136" xmlns="http://www.w3.org/2000/svg"><g transform="translate(76,0) scale(-1,1)"><path d="M68,128 C26,112 10,74 22,12" fill="none" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/><path d="M-8.0,0 Q0,-4.4 8.0,0 Q0,4.4 -8.0,0 Z" transform="translate(47.0,118.0) rotate(-152.0)" fill="#d97706"/><path d="M-7.4,0 Q0,-4.0 7.4,0 Q0,4.0 -7.4,0 Z" transform="translate(61.0,121.0) rotate(-62.0)" fill="#b45309"/><path d="M-9.0,0 Q0,-4.8 9.0,0 Q0,4.8 -9.0,0 Z" transform="translate(34.0,106.0) rotate(-142.0)" fill="#d97706"/><path d="M-8.3,0 Q0,-4.3 8.3,0 Q0,4.3 -8.3,0 Z" transform="translate(48.0,109.0) rotate(-52.0)" fill="#b45309"/><path d="M-9.5,0 Q0,-5.0 9.5,0 Q0,5.0 -9.5,0 Z" transform="translate(23.0,91.0) rotate(-132.0)" fill="#d97706"/><path d="M-8.7,0 Q0,-4.5 8.7,0 Q0,4.5 -8.7,0 Z" transform="translate(37.0,94.0) rotate(-40.0)" fill="#b45309"/><path d="M-9.5,0 Q0,-5.0 9.5,0 Q0,5.0 -9.5,0 Z" transform="translate(15.0,74.0) rotate(-120.0)" fill="#d97706"/><path d="M-8.7,0 Q0,-4.5 8.7,0 Q0,4.5 -8.7,0 Z" transform="translate(29.0,77.0) rotate(-28.0)" fill="#b45309"/><path d="M-9.0,0 Q0,-4.7 9.0,0 Q0,4.7 -9.0,0 Z" transform="translate(10.0,56.0) rotate(-108.0)" fill="#d97706"/><path d="M-8.3,0 Q0,-4.2 8.3,0 Q0,4.2 -8.3,0 Z" transform="translate(24.0,59.0) rotate(-16.0)" fill="#b45309"/><path d="M-8.5,0 Q0,-4.4 8.5,0 Q0,4.4 -8.5,0 Z" transform="translate(9.0,38.0) rotate(-95.0)" fill="#d97706"/><path d="M-7.8,0 Q0,-4.0 7.8,0 Q0,4.0 -7.8,0 Z" transform="translate(23.0,41.0) rotate(-4.0)" fill="#b45309"/><path d="M-7.5,0 Q0,-4.0 7.5,0 Q0,4.0 -7.5,0 Z" transform="translate(12.0,22.0) rotate(-82.0)" fill="#d97706"/><path d="M-6.9,0 Q0,-3.6 6.9,0 Q0,3.6 -6.9,0 Z" transform="translate(26.0,25.0) rotate(8.0)" fill="#b45309"/><path d="M-7.5,0 Q0,-3.8 7.5,0 Q0,3.8 -7.5,0 Z" transform="translate(22.0,9.0) rotate(-76.0)" fill="#f59e0b"/></g></svg>';
+        const sessWreath = '<svg width="140" height="68" viewBox="0 0 140 68" xmlns="http://www.w3.org/2000/svg">' + '<path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(36.6,53.9) rotate(205.0)" fill="#fde047"/><path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(103.4,53.9) rotate(-25.0)" fill="#fde047"/><path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(24.1,46.2) rotate(227.0)" fill="#fde047"/><path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(115.9,46.2) rotate(-47.0)" fill="#fde047"/><path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(18.3,36.7) rotate(249.0)" fill="#fde047"/><path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(121.7,36.7) rotate(-69.0)" fill="#fde047"/><path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(20.0,26.8) rotate(271.0)" fill="#fde047"/><path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(120.0,26.8) rotate(-91.0)" fill="#fde047"/><path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(29.0,18.0) rotate(293.0)" fill="#fde047"/><path d="M-5.0,0 Q0,-2.8 5.0,0 Q0,2.8 -5.0,0 Z" transform="translate(111.0,18.0) rotate(-113.0)" fill="#fde047"/>' +
+          '<text x="70" y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="800" fill="#f8fafc">Session</text>' +
+          '<text x="70" y="42" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="900" fill="#fde047">' + esc(getActiveSessionLabel()) + '</text>' +
+          '<text x="70" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="10.5" fill="#fbbf24" letter-spacing="3">★ ★ ★</text></svg>';
+
+        const calIcon = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#01224e" stroke-width="2.2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18"/><circle cx="8.5" cy="13.5" r="1" fill="#01224e"/><circle cx="12" cy="13.5" r="1" fill="#01224e"/><circle cx="15.5" cy="13.5" r="1" fill="#01224e"/></svg>';
+        const okIcon = '<svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#059669"/><path d="M7.5 12.2l3 3 6-6.2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const xIcon = '<svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#dc2626"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>';
+        const pctIcon = '<svg width="26" height="26" viewBox="0 0 24 24"><polygon points="8,14 6,22 12,19 18,22 16,14" fill="#d97706"/><circle cx="12" cy="9.5" r="7" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><polygon points="12,5.5 13.2,8.1 16,8.4 13.9,10.2 14.5,12.8 12,11.4 9.5,12.8 10.1,10.2 8,8.4 10.8,8.1" fill="#b45309"/></svg>';
+
+        const sealSvg = '<svg width="84" height="84" viewBox="0 0 92 92" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="46" cy="46" r="42" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.6"/>' +
+          '<circle cx="46" cy="46" r="36" fill="none" stroke="#1e3a8a" stroke-width="1.2" stroke-dasharray="3,2"/>' +
+          '<text x="46" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" font-weight="900" fill="#01224e">ABHYAS</text>' +
+          '<text x="46" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.2" font-weight="900" fill="#01224e">COACHING</text>' +
+          '<text x="46" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.5" font-weight="900" fill="#01224e">CENTRE</text>' +
+          '<polygon points="46,62 48,66.5 53,67 49.2,70.2 50.3,75 46,72.4 41.7,75 42.8,70.2 39,67 44,66.5" fill="#1e3a8a"/></svg>';
+
+        const goldLines = '<svg width="56" height="22" viewBox="0 0 58 22" xmlns="http://www.w3.org/2000/svg">' +
+          '<line x1="6" y1="4" x2="52" y2="4" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<line x1="2" y1="11" x2="56" y2="11" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>' +
+          '<line x1="6" y1="18" x2="52" y2="18" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
         const docHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Star Certificate - ' + esc(s.name) + '</title>' +
           '<style>' +
-          '@page { size: A4 landscape; margin: 10mm; }' +
-          'body { font-family: Georgia, serif; margin: 0; background: #fff; color: #0f172a; }' +
-          '.outer { border: 8px solid #01224e; padding: 10px; box-sizing: border-box; height: 188mm; display:flex; flex-direction:column; }' +
-          '.inner { border: 3px solid #d97706; flex:1; padding: 20px 36px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; background: radial-gradient(circle at top, #fffbeb 0%, #ffffff 55%); }' +
-          '.inst { font-family: Arial, sans-serif; color:#01224e; font-size:28px; font-weight:900; letter-spacing:1.2px; }' +
-          '.addr { font-family: Arial, sans-serif; font-size:12px; color:#334155; margin-top:3px; font-weight:700; }' +
-          '.motto { font-family: Arial, sans-serif; font-size:11px; color:#b45309; font-weight:800; margin-top:3px; letter-spacing:0.6px; }' +
-          '.title-pill { background:#01224e; color:#fde68a; font-family: Arial, sans-serif; font-size:14px; font-weight:800; letter-spacing:2px; padding:7px 26px; border-radius:999px; border:2px solid #d97706; text-transform:uppercase; }' +
-          '.sub { font-size:16px; color:#475569; font-style:italic; }' +
-          '.name { font-size:38px; font-weight:700; color:#01224e; border-bottom:2px solid #d97706; padding:0 28px 6px; letter-spacing:0.8px; }' +
-          '.body-txt { font-size:16px; color:#1e293b; max-width:680px; line-height:1.55; }' +
-          '.stats { display:flex; gap:18px; margin-top:6px; font-family: Arial, sans-serif; }' +
-          '.st-box { border:1.5px solid #cbd5e1; background:#f8fafc; border-radius:8px; padding:8px 18px; }' +
-          '.st-lbl { font-size:9.5px; font-weight:700; color:#64748b; text-transform:uppercase; }' +
-          '.st-val { font-size:19px; font-weight:900; color:#01224e; }' +
-          '.footer { width:100%; display:flex; justify-content:space-between; align-items:flex-end; font-family: Arial, sans-serif; font-size:12px; font-weight:700; color:#334155; padding:0 20px; box-sizing:border-box; }' +
-          '.sig { border-top:1.5px solid #01224e; width:190px; padding-top:6px; text-align:center; }' +
+          '@page { size: A4 landscape; margin: 5mm; }' +
+          '* { box-sizing: border-box; }' +
+          'body { font-family: Arial, sans-serif; margin: 0; background: #fff; color: #0f172a; }' +
+          '.outer { border: 4.5px solid #01224e; border-radius: 5px; overflow: hidden; height: 198mm; display:flex; flex-direction:column; background: linear-gradient(180deg, #fffdf6 0%, #ffffff 50%, #fffdf6 100%); position:relative; }' +
+          '.gold-frame { position:absolute; top:5px; right:5px; bottom:5px; left:5px; border: 2px solid #d97706; border-radius:3px; pointer-events:none; }' +
+          '.top-band { background: #01224e; color: #fff; padding: 9px 26px 7px; display:flex; align-items:center; justify-content:space-between; gap:14px; position:relative; }' +
+          '.t-div { width:2px; height:62px; background:rgba(255,255,255,0.45); flex-shrink:0; }' +
+          '.top-center { flex:1; text-align:center; }' +
+          '.addr { font-size: 13px; color: #f1f5f9; margin-top: 3px; font-weight: 700; }' +
+          '.motto { font-size: 11.6px; color: #fde047; font-weight: 800; margin-top: 2px; letter-spacing: 0.4px; }' +
+          '.body-area { flex:1; padding: 0 32px 8px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; position:relative; }' +
+          '.medal-abs { position:absolute; left: 26px; top: 4px; }' +
+          '.mo-row { display:flex; align-items:center; justify-content:center; gap: 12px; margin-top: -15px; }' +
+          '.mo-line { width: 64px; height: 2px; background: #92400e; }' +
+          '.mo-pill { background: linear-gradient(180deg,#fef08a 0%,#f59e0b 100%); color:#01224e; font-size: 14px; font-weight: 900; padding: 4px 28px; border-radius: 6px; border: 1.5px solid #92400e; white-space: nowrap; }' +
+          '.sub { font-family: Georgia, serif; font-size: 15.5px; color:#0f172a; font-style: italic; margin-top: 1px; }' +
+          '.photo-row { display:flex; align-items:center; justify-content:center; gap: 8px; }' +
+          '.stars3 { color:#d97706; font-size: 15px; letter-spacing: 8px; margin-top: -4px; }' +
+          '.name { font-size: 36px; font-weight: 900; color:#01224e; border-bottom: 2.5px solid #d97706; padding: 0 42px 2px; letter-spacing: 1px; line-height: 1.05; font-family: Georgia, serif; }' +
+          '.parent-line { font-size: 13px; color:#1e293b; font-weight: 600; }' +
+          '.body-txt { font-family: Georgia, serif; font-size: 15px; color:#1e293b; max-width: 740px; line-height: 1.36; }' +
+          '.kpi-row { width: 100%; max-width: 690px; border-collapse: separate; border-spacing: 10px 0; }' +
+          '.kpi-card { border-radius: 10px; padding: 6px 10px; width:25%; vertical-align:middle; }' +
+          '.kc-tot { background:#f8fafc; border:1.5px solid #cbd5e1; } .kc-p { background:#ecfdf5; border:1.5px solid #86efac; } .kc-a { background:#fff1f2; border:1.5px solid #fca5a5; } .kc-pct { background:#fffbeb; border:1.5px solid #fcd34d; }' +
+          '.kc-inner { display:flex; align-items:center; justify-content:center; gap: 9px; }' +
+          '.kc-lbl { font-size: 10px; font-weight: 800; color:#475569; text-transform:uppercase; }' +
+          '.kc-val { font-size: 19px; font-weight: 900; color:#01224e; line-height:1.1; }' +
+          '.keep-pill { background:linear-gradient(180deg,#fef3c7 0%,#fde68a 100%); border: 1.5px solid #f59e0b; color:#01224e; font-size: 12.2px; font-weight: 800; padding: 4px 32px; border-radius: 999px; white-space: nowrap; }' +
+          '.footer { width: 100%; border-collapse: collapse; margin-bottom: 2px; }' +
+          '.footer td { vertical-align: bottom; }' +
+          '.f-left { width: 32%; text-align:left; font-size: 11.5px; color:#1e293b; line-height: 1.35; padding-left: 48px; }' +
+          '.f-center { width: 28%; text-align:center; }' +
+          '.f-right { width: 40%; text-align:right; padding-right: 48px; }' +
+          '.seal-flex { display:flex; align-items:center; justify-content:center; gap: 4px; }' +
+          '.right-flex { display:flex; align-items:flex-end; justify-content:flex-end; gap: 12px; }' +
+          '.sig-wrap { width: 175px; border-top: 1.8px solid #01224e; padding-top: 4px; text-align:center; font-size: 11.5px; color:#1e293b; }' +
+          '.qr-div { width: 1.5px; height: 64px; background: #d97706; }' +
+          '.qr-box { text-align:center; } .qr-box img { width: 64px; height: 64px; display:block; border:1px solid #cbd5e1; border-radius:4px; background:#fff; padding:2px; }' +
+          '.qr-lbl { font-size: 9px; font-weight: 800; color:#01224e; margin-top: 2px; }' +
           '</style></head><body>' +
-          '<div class="outer"><div class="inner">' +
-            '<div><div class="inst">ABHYAS COACHING CENTRE</div><div class="addr">New Market, Bochahan, Muzaffarpur, Bihar &#8211; 843103</div><div class="motto">Discipline &#10140; Hard Work &#10140; Process &#10140; Success</div></div>' +
-            '<div class="title-pill">&#9733; Star of the Month &#9733;</div>' +
-            '<div class="sub">This Certificate of Appreciation is proudly presented to</div>' +
-            '<div class="name">' + esc(s.name) + '</div>' +
-            '<div class="body-txt">of <b>' + esc(s.className) + '</b> (Roll No.: <b>' + esc(s.roll) + '</b>) for outstanding regularity, discipline, and dedication during <b>' + esc(mLabel) + '</b>.</div>' +
-            '<div class="stats">' +
-              '<div class="st-box"><div class="st-lbl">Total Classes Held</div><div class="st-val">' + held + '</div></div>' +
-              '<div class="st-box"><div class="st-lbl">Days Present</div><div class="st-val" style="color:#047857;">' + pCnt + '</div></div>' +
-              '<div class="st-box"><div class="st-lbl">Attendance %</div><div class="st-val" style="color:#b45309;">' + pct + '</div></div>' +
+          '<div class="outer">' +
+            '<div class="gold-frame"></div>' + botLeftSvg + botRightSvg +
+            '<div class="top-band">' +
+              getPrintLogoHtml(74) +
+              '<div class="t-div"></div>' +
+              '<div class="top-center">' + getPrintBrandTitleHtml(34) + '<div class="addr">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div><div class="motto">Discipline ➜ Hard Work ➜ Process ➜ Success</div></div>' +
+              '<div class="t-div"></div>' +
+              sessWreath +
             '</div>' +
-            '<div class="footer">' +
-              '<div class="sig">Date: ' + esc(formatDate(selectedDate)) + '</div>' +
-              '<div class="sig">Director / Class Teacher<br><span style="font-size:10px;color:#64748b;">Abhyas Coaching Centre</span></div>' +
+            '<div>' + getPrintContactStripHtml('4px', '10.2px') + topWaveSvg + '</div>' +
+            '<div class="body-area">' +
+              '<div class="medal-abs">' + trophyMedalSvg + '</div>' +
+              '<div style="display:flex;flex-direction:column;align-items:center;">' + ribbonBannerSvg + '<div class="mo-row"><div class="mo-line"></div><div class="mo-pill">' + esc(mLabel) + '</div><div class="mo-line"></div></div></div>' +
+              '<div class="sub">This Certificate of Appreciation is proudly presented to</div>' +
+              '<div class="photo-row">' + laurelL + getPrintAvatarBoxHtml(s, 126, '#d97706') + laurelR + '</div>' +
+              '<div class="stars3">★ ★ ★</div>' +
+              '<div class="name">' + esc(s.name) + '</div>' +
+              (s.father ? '<div class="parent-line">Ward of: <b>' + esc(s.father) + '</b>' + (s.batch ? ' &nbsp;|&nbsp; Batch: <b>' + esc(s.batch) + '</b>' : '') + '</div>' : '') +
+              '<div class="body-txt">of <b>' + esc(s.className) + '</b> (Roll No.: <b>' + esc(s.roll) + '</b>) for outstanding regularity, discipline and consistent dedication during <b>' + esc(mLabel) + '</b>.</div>' +
+              '<table class="kpi-row"><tr>' +
+                '<td class="kpi-card kc-tot"><div class="kc-inner">' + calIcon + '<div><div class="kc-lbl">Total Classes</div><div class="kc-val">' + held + '</div></div></div></td>' +
+                '<td class="kpi-card kc-p"><div class="kc-inner">' + okIcon + '<div><div class="kc-lbl">Present</div><div class="kc-val" style="color:#047857;">' + pCnt + '</div></div></div></td>' +
+                '<td class="kpi-card kc-a"><div class="kc-inner">' + xIcon + '<div><div class="kc-lbl">Absent</div><div class="kc-val" style="color:#b91c1c;">' + aCnt + '</div></div></div></td>' +
+                '<td class="kpi-card kc-pct"><div class="kc-inner">' + pctIcon + '<div><div class="kc-lbl">Attendance</div><div class="kc-val" style="color:#b45309;">' + pct + '</div></div></div></td>' +
+              '</tr></table>' +
+              '<div class="keep-pill">★ Keep up the good work! ★</div>' +
+              '<table class="footer"><tr>' +
+                '<td class="f-left"><div style="display:flex;align-items:center;gap:8px;">' + calIcon + '<div><b>Award Date:</b> ' + esc(formatDateWithDay(selectedDate)) + '<div style="border-top:1px solid #94a3b8;margin-top:2px;padding-top:2px;font-size:10.5px;"><b>Certificate ID:</b> ' + esc(certId) + '</div></div></div></td>' +
+                '<td class="f-center"><div class="seal-flex">' + goldLines + sealSvg + goldLines + '</div></td>' +
+                '<td class="f-right"><div class="right-flex"><div class="sig-wrap"><b>Director Signature</b><br><span style="font-size:10px;color:#475569;">Abhyas Coaching Centre</span></div><div class="qr-div"></div><div class="qr-box"><img src="' + qrUrl + '" alt="QR" onerror="this.style.visibility=\'hidden\';"><div class="qr-lbl">Scan to Verify</div></div></div></td>' +
+              '</tr></table>' +
             '</div>' +
-          '</div></div>' +
+          '</div>' +
           '<script>window.onload=function(){window.print();};</' + 'script></body></html>';
         const win = window.open('', '_blank', 'width=1050,height=780');
         if (win) { win.document.open(); win.document.write(docHtml); win.document.close(); }
@@ -4663,7 +5081,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
           ctx.fillStyle = '#64748b';
           ctx.font = 'bold 18px Arial, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('Abhyas Digital Attendance Register  •  Session 2026–27  •  Bochahan, Muzaffarpur (843103)', W / 2, H - 56);
+          ctx.fillText('Abhyas Digital Attendance Register  •  Session ' + getActiveSessionLabel() + '  •  Bochahan, Muzaffarpur (843103)', W / 2, H - 56);
 
           preview.src = canvas.toDataURL('image/png');
         }
@@ -4780,7 +5198,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
           ctx.textAlign = 'center';
           ctx.fillStyle = '#fde68a';
           ctx.font = 'bold 19px Arial, sans-serif';
-          ctx.fillText('STUDENT IDENTITY CARD  •  SESSION 2026–27', W / 2, 74);
+          ctx.fillText('STUDENT IDENTITY CARD  •  SESSION ' + getActiveSessionLabel(), W / 2, 74);
 
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 39px Arial, sans-serif';
@@ -5149,7 +5567,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
               '<div class="space-y-1 max-h-40 overflow-y-auto pr-1">' +
                 arr.map((s) =>
                   '<button type="button" data-dc-roll="' + escapeHtml(s.roll) + '" class="w-full text-left bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">' +
-                    '<span class="font-bold text-slate-900 truncate">' + escapeHtml(s.name) + ' <span class="text-[10px] text-slate-500">(' + escapeHtml(s.className) + ' · Roll ' + String(s.sr || 0).padStart(2, '0') + ')</span></span>' +
+                    '<span class="font-bold text-slate-900 truncate inline-flex items-center gap-2 min-w-0">' + getStudentAvatarHtml(s, 'w-6 h-6 text-[9px]', 'border border-slate-300') + '<span class="truncate">' + escapeHtml(s.name) + ' <span class="text-[10px] text-slate-500">(' + escapeHtml(s.className) + ' · Roll ' + String(s.sr || 0).padStart(2, '0') + ')</span></span></span>' +
                     '<span class="text-[10px] font-bold text-blue-700 shrink-0">Edit →</span>' +
                   '</button>'
                 ).join('') +
@@ -5191,7 +5609,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
                 '<div class="space-y-1 max-h-40 overflow-y-auto pr-1">' +
                   trashArr.map((s) =>
                     '<div class="bg-white border border-rose-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">' +
-                      '<span class="font-bold text-slate-900 truncate">' + escapeHtml(s.name) + ' <span class="text-[10px] text-slate-500">(' + escapeHtml(s.className) + ')</span></span>' +
+                      '<span class="font-bold text-slate-900 truncate inline-flex items-center gap-2 min-w-0">' + getStudentAvatarHtml(s, 'w-6 h-6 text-[9px]', 'border border-rose-300') + '<span class="truncate">' + escapeHtml(s.name) + ' <span class="text-[10px] text-slate-500">(' + escapeHtml(s.className) + ')</span></span></span>' +
                       '<div class="flex items-center gap-1 shrink-0">' +
                         '<button type="button" data-tr-restore="' + escapeHtml(s.roll) + '" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Restore</button>' +
                         '<button type="button" data-tr-perm="' + escapeHtml(s.roll) + '" class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">×</button>' +
@@ -5208,7 +5626,7 @@ const _allLeft = state.students.filter((s) => s.left);
               (_allLeft.length
                 ? _allLeft.map((s) =>
                     '<div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">' +
-                      '<div class="min-w-0"><b>' + escapeHtml(s.name) + '</b> <span class="text-slate-500">(' + escapeHtml(s.className) + (s.leftDate ? ' · Left ' + escapeHtml(formatDate(s.leftDate)) : '') + ')</span></div>' +
+                      '<div class="min-w-0 flex items-center gap-2">' + getStudentAvatarHtml(s, 'w-6 h-6 text-[9px]', 'border border-slate-300 opacity-75') + '<div class="min-w-0 truncate"><b>' + escapeHtml(s.name) + '</b> <span class="text-slate-500">(' + escapeHtml(s.className) + (s.leftDate ? ' · Left ' + escapeHtml(formatDate(s.leftDate)) : '') + ')</span></div></div>' +
                       '<div class="flex gap-1.5 shrink-0">' +
                         '<button type="button" data-dc-rejoin="' + escapeHtml(s.roll) + '" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">Rejoin</button>' +
                         '<button type="button" data-dc-left-bin="' + escapeHtml(s.roll) + '" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]">Recycle Bin</button>' +
@@ -5457,27 +5875,29 @@ const _allLeft = state.students.filter((s) => s.left);
 
           const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Blank Register - ' + esc(cls) + '</title>' +
             '<style>' +
-            '@page { size: A4 landscape; margin: 7mm; }' +
+            '@page { size: A4 landscape; margin: 8mm; }' +
             'body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }' +
-            '.hdr { background: #01224e; color: #fff; padding: 8px 14px; border-bottom: 3px solid #f59e0b; display: flex; justify-content: space-between; align-items: center; }' +
-            '.hdr h1 { margin: 0; font-size: 16px; } .hdr .sub { font-size: 9.5px; color: #dbeafe; margin-top: 2px; }' +
-            '.meta { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; padding: 6px 4px; }' +
-            'table { width: 100%; border-collapse: collapse; font-size: 8.5px; }' +
-            'th, td { border: 1px solid #475569; padding: 3px 2px; }' +
-            'th { background: #01224e; color: #fff; font-size: 7.5px; }' +
-            '.sr { width: 22px; text-align: center; font-weight: 700; }' +
-            '.nm { width: 118px; font-weight: 700; padding-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }' +
-            '.fn { width: 92px; padding-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #334155; }' +
-            '.dc { width: 16px; text-align: center; height: 15px; }' +
-            '.tot { width: 22px; text-align: center; background: #f8fafc; }' +
-            '.ftr { margin-top: 8px; display: flex; justify-content: space-between; font-size: 9px; font-weight: 700; color: #334155; }' +
+            '.hdr { background: #01224e; color: #fff; padding: 10px 16px 8px; border-radius:6px 6px 0 0; display: flex; justify-content: space-between; align-items: center; gap:12px; }' +
+            '.hdr-brand { display:flex; align-items:center; gap:11px; } .hdr-div { width:2px; height:40px; background:rgba(251,191,36,0.55); } .hdr .sub { font-size: 11px; color: #dbeafe; margin-top: 2px; }' +
+            '.meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; padding: 8px 4px; }' +
+            'table { width: 100%; border-collapse: collapse; font-size: 11.5px; }' +
+            'thead { display: table-header-group; } tr { break-inside: avoid; page-break-inside: avoid; }' +
+            'th, td { border: 1px solid #475569; padding: 5.5px 3px; }' +
+            'th { background: #01224e; color: #fff; font-size: 10.5px; }' +
+            '.sr { width: 30px; text-align: center; font-weight: 800; }' +
+            '.nm { width: 158px; font-weight: 800; padding-left: 6px; white-space: nowrap; }' +
+            '.fn { width: 122px; padding-left: 6px; white-space: nowrap; color: #334155; }' +
+            '.dc { width: 19px; text-align: center; height: 25px; }' +
+            '.tot { width: 26px; text-align: center; background: #f8fafc; }' +
+            '.ftr { margin-top: 12px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #334155; }' +
             '@media print { .nopr { display: none; } }' +
             '</style></head><body>' +
-            '<div class="nopr" style="text-align:right;padding:6px;"><button onclick="window.print()" style="background:#01224e;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Print A4 Sheet</button></div>' +
-            '<div class="hdr"><div><h1>ABHYAS COACHING CENTRE</h1><div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103  •  Discipline ➜ Hard Work ➜ Process ➜ Success</div></div><div style="text-align:right;font-size:10px;font-weight:700;color:#fde68a;">BLANK ATTENDANCE REGISTER<br>SESSION 2026–27</div></div>' +
+            '<div class="nopr" style="text-align:right;padding:8px;"><button onclick="window.print()" style="background:#01224e;color:#fde68a;border:none;padding:8px 16px;border-radius:6px;font-weight:800;font-size:13px;cursor:pointer;">Print A4 Sheet</button></div>' +
+            '<div class="hdr"><div class="hdr-brand">' + getPrintLogoHtml(44) + '<div class="hdr-div"></div><div>' + getPrintBrandTitleHtml(19) + '<div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103  •  Discipline ➜ Hard Work ➜ Process ➜ Success</div></div></div><div style="text-align:right;font-size:11.5px;font-weight:800;color:#fde68a;">BLANK ATTENDANCE REGISTER<br>SESSION ' + esc(getActiveSessionLabel()) + '</div></div>' +
+            getPrintContactStripHtml('4px', '10px') +
             '<div class="meta"><span>Class: ' + esc(cls) + ' (' + students.length + ' Students)</span><span>Batch / Timing: ' + esc(batch) + '</span><span>Month / Year: ___________________</span></div>' +
             '<table><thead><tr><th class="sr">Roll</th><th class="nm">Student Name</th><th class="fn">Father&apos;s Name</th>' + dayThs + '<th class="tot">P</th><th class="tot">A</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-            '<div class="ftr"><span>Note: P = Present  •  A = Absent  •  L = Leave  •  H = Holiday (Monday Off)</span><span>' + esc(getSignatoryLabel()) + ': ______________________</span></div>' +
+            '<div class="ftr"><span>Note: P = Present  •  A = Absent  •  L = Leave  •  H = Holiday (Monday Off)</span><span>Director Signature: ______________________</span></div>' +
             '</body></html>';
 
           const w = window.open('', '_blank');
@@ -5600,13 +6020,13 @@ const _allLeft = state.students.filter((s) => s.left);
           selectedDate = iso;
           if (dateInp) dateInp.value = iso;
           const attDisp = document.getElementById('attDateDisplay');
-          if (attDisp) attDisp.textContent = formatDate(iso);
+          if (attDisp) setDateDisplayEl(attDisp, iso, false);
           const dPick = document.getElementById('dailyDatePicker');
           if (dPick) dPick.value = iso;
           const dDisp = document.getElementById('dailyDateDisplay');
-          if (dDisp) dDisp.textContent = formatDate(iso);
+          if (dDisp) setDateDisplayEl(dDisp, iso, false);
           const hDisp = document.getElementById('hdrDateDisplay');
-          if (hDisp) hDisp.textContent = formatDate(iso);
+          if (hDisp) setDateDisplayEl(hDisp, iso, true);
           const hInp = document.getElementById('hdrDateInput');
           if (hInp) hInp.value = iso;
           renderMarkTab();
@@ -5619,7 +6039,7 @@ const _allLeft = state.students.filter((s) => s.left);
         const bHdrNext = document.getElementById('btnHdrNextDay');
         const hdrInp = document.getElementById('hdrDateInput');
         const hdrDisp = document.getElementById('hdrDateDisplay');
-        if (hdrDisp) hdrDisp.textContent = formatDate(selectedDate);
+        if (hdrDisp) setDateDisplayEl(hdrDisp, selectedDate, true);
         if (hdrInp) {
           hdrInp.value = selectedDate;
           hdrInp.addEventListener('change', (e) => {
@@ -5714,23 +6134,25 @@ const _allLeft = state.students.filter((s) => s.left);
 
           const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Class Directory - ' + esc(cls) + '</title>' +
             '<style>' +
-            '@page { size: A4 landscape; margin: 8mm; }' +
+            '@page { size: A4 landscape; margin: 9mm; }' +
             'body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }' +
-            '.hdr { background: #01224e; color: #fff; padding: 10px 14px; border-bottom: 3px solid #f59e0b; display:flex; justify-content:space-between; align-items:center; }' +
-            '.hdr h1 { margin: 0; font-size: 16px; } .hdr .sub { font-size: 9.5px; color: #dbeafe; margin-top: 2px; }' +
-            '.meta { display:flex; justify-content:space-between; font-size: 10px; font-weight:700; padding: 6px 2px; }' +
-            'table { width:100%; border-collapse:collapse; font-size: 8.8px; }' +
-            'th, td { border:1px solid #475569; padding: 4px 5px; }' +
-            'th { background:#01224e; color:#fff; font-size: 8px; text-transform:uppercase; }' +
+            '.hdr { background: #01224e; color: #fff; padding: 11px 16px 8px; border-radius:6px 6px 0 0; display:flex; justify-content:space-between; align-items:center; gap:12px; }' +
+            '.hdr-brand { display:flex; align-items:center; gap:11px; } .hdr-div { width:2px; height:42px; background:rgba(251,191,36,0.55); } .hdr .sub { font-size: 11.5px; color: #dbeafe; margin-top: 2px; }' +
+            '.meta { display:flex; justify-content:space-between; font-size: 13px; font-weight:700; padding: 8px 2px; }' +
+            'table { width:100%; border-collapse:collapse; font-size: 13.5px; }' +
+            'thead { display:table-header-group; } tr { break-inside:avoid; page-break-inside:avoid; }' +
+            'th, td { border:1px solid #475569; padding: 7.5px 8px; line-height:1.35; }' +
+            'th { background:#01224e; color:#fff; font-size: 12px; text-transform:uppercase; }' +
             'tr:nth-child(even) td { background:#f8fafc; }' +
-            '.ftr { margin-top: 10px; display:flex; justify-content:space-between; font-size: 9px; font-weight:700; color:#334155; }' +
+            '.ftr { margin-top: 14px; display:flex; justify-content:space-between; font-size: 12px; font-weight:700; color:#334155; }' +
             '@media print { .nopr { display:none; } }' +
             '</style></head><body>' +
-            '<div class="nopr" style="text-align:right;padding:6px;"><button onclick="window.print()" style="background:#01224e;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Print A4 Directory</button></div>' +
-            '<div class="hdr"><div><h1>ABHYAS COACHING CENTRE</h1><div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103  •  Discipline ➜ Hard Work ➜ Process ➜ Success</div></div><div style="text-align:right;font-size:9.5px;font-weight:700;color:#fde68a;">CLASS STUDENT DIRECTORY (OFFICE COPY)<br>SESSION 2026–27</div></div>' +
-            '<div class="meta"><span>Class: ' + esc(cls) + ' (' + students.length + ' Active Students)</span><span>Generated: ' + esc(formatDate(selectedDate)) + '</span></div>' +
+            '<div class="nopr" style="text-align:right;padding:8px;"><button onclick="window.print()" style="background:#01224e;color:#fde68a;border:none;padding:8px 16px;border-radius:6px;font-weight:800;font-size:13px;cursor:pointer;">Print A4 Directory</button></div>' +
+            '<div class="hdr"><div class="hdr-brand">' + getPrintLogoHtml(46) + '<div class="hdr-div"></div><div>' + getPrintBrandTitleHtml(20) + '<div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103  •  Discipline ➜ Hard Work ➜ Process ➜ Success</div></div></div><div style="text-align:right;font-size:11.5px;font-weight:900;color:#fbbf24;">CLASS STUDENT DIRECTORY (OFFICE COPY)<br>SESSION ' + esc(getActiveSessionLabel()) + '</div></div>' +
+            getPrintContactStripHtml('4px', '10.2px') +
+            '<div class="meta"><span>Class: ' + esc(cls) + ' (' + students.length + ' Active Students)</span><span>Generated: ' + esc(formatDateWithDay(selectedDate)) + '</span></div>' +
             '<table><thead><tr><th>Roll</th><th>Student Name</th><th>Father&apos;s Name</th><th>Mother&apos;s Name</th><th>D.O.B</th><th>Aadhaar No.</th><th>Phone 1 / 2</th><th>Address</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-            '<div class="ftr"><span>Office Copy — Keep Aadhaar records securely stored.</span><span>' + esc(getSignatoryLabel()) + ': ______________________</span></div>' +
+            '<div class="ftr"><span>Office Copy — Keep Aadhaar records securely stored.</span><span>Director Signature: ______________________</span></div>' +
             '</body></html>';
 
           const w = window.open('', '_blank');
@@ -5873,7 +6295,7 @@ const _allLeft = state.students.filter((s) => s.left);
             const rDates = recentAbsDates(s.roll);
             return '<div class="slip">' +
               '<div class="shdr"><div><div class="sname">ABHYAS COACHING CENTRE</div><div class="saddr">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div></div><div class="sbadge">WARNING<br>NOTICE</div></div>' +
-              '<div class="stitle">ABSENCE WARNING SLIP &bull; SESSION 2026–27</div>' +
+              '<div class="stitle">ABSENCE WARNING SLIP &bull; SESSION ' + esc(getActiveSessionLabel()) + '</div>' +
               '<div class="sgrid">' +
                 '<div><b>Student:</b> ' + esc(s.name) + '</div>' +
                 '<div><b>Roll No.:</b> ' + String(s.sr || 0).padStart(2, '0') + '</div>' +
@@ -6106,7 +6528,7 @@ const _allLeft = state.students.filter((s) => s.left);
             '<div class="nopr" style="text-align:right;margin-bottom:8px;"><button onclick="window.print()" style="background:#01224e;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:700;cursor:pointer;">Print Notice Board Poster (A4)</button></div>' +
             '<div class="card">' +
               '<div class="hdr"><h1>ABHYAS COACHING CENTRE</h1><div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div><div class="motto">Discipline ➜ Hard Work ➜ Process ➜ Success</div></div>' +
-              '<div class="banner"><h2>★ TOP-10 ATTENDANCE CHAMPIONS ★</h2><p>' + esc(cls) + '  •  ' + esc(formatMonth(month)) + '  •  Session 2026–27</p></div>' +
+              '<div class="banner"><h2>★ TOP-10 ATTENDANCE CHAMPIONS ★</h2><p>' + esc(cls) + '  •  ' + esc(formatMonth(month)) + '  •  Session ' + esc(getActiveSessionLabel()) + '</p></div>' +
               '<div class="body"><table><thead><tr><th>Rank</th><th>Roll</th><th>Student Name</th><th>Father&apos;s Name</th><th>Present / Held</th><th>Attend. %</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
               '<div class="ftr"><span>Congratulations to all regular students! Keep it up.</span><span>' + esc(getSignatoryLabel()) + ': ______________________</span></div></div>' +
             '</div></body></html>';
@@ -6181,7 +6603,7 @@ const _allLeft = state.students.filter((s) => s.left);
             '<div class="nopr" style="text-align:right;margin-bottom:8px;"><button onclick="window.print()" style="background:#01224e;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:700;cursor:pointer;">Print Master Poster (A4)</button></div>' +
             '<div class="card">' +
               '<div class="hdr"><h1>ABHYAS COACHING CENTRE</h1><div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div><div class="motto">Discipline ➜ Hard Work ➜ Process ➜ Success</div></div>' +
-              '<div class="banner"><h2>★ OVERALL TOP-10 ATTENDANCE CHAMPIONS ★</h2><p>Whole Coaching (All Active Classes)  •  ' + esc(formatMonth(month)) + '  •  Session 2026–27</p></div>' +
+              '<div class="banner"><h2>★ OVERALL TOP-10 ATTENDANCE CHAMPIONS ★</h2><p>Whole Coaching (All Active Classes)  •  ' + esc(formatMonth(month)) + '  •  Session ' + esc(getActiveSessionLabel()) + '</p></div>' +
               '<div class="body"><table><thead><tr><th>Rank</th><th>Student Name</th><th>Class</th><th>Roll</th><th>Present / Held</th><th>Attend. %</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
               '<div class="ftr"><span>Congratulations to our top regular performers!</span><span>' + esc(getSignatoryLabel()) + ': ______________________</span></div></div>' +
             '</div></body></html>';
@@ -6271,21 +6693,23 @@ const _allLeft = state.students.filter((s) => s.left);
             '<style>' +
             '@page { size: A4 portrait; margin: 10mm; }' +
             'body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }' +
-            '.hdr { background: #01224e; color: #fff; padding: 10px 14px; border-bottom: 3px solid #f59e0b; display:flex; justify-content:space-between; align-items:center; }' +
-            '.hdr h1 { margin: 0; font-size: 16px; } .sub { font-size: 9px; color: #dbeafe; margin-top: 2px; }' +
-            '.meta { display:flex; justify-content:space-between; font-size: 10px; font-weight:700; padding: 7px 2px; }' +
-            'table { width:100%; border-collapse:collapse; font-size: 9.5px; }' +
-            'th, td { border:1px solid #475569; padding: 4.5px 6px; }' +
-            'th { background:#01224e; color:#fff; font-size: 8.5px; text-transform:uppercase; }' +
+            '.hdr { background: #01224e; color: #fff; padding: 11px 16px 8px; border-radius:6px 6px 0 0; display:flex; justify-content:space-between; align-items:center; gap:12px; }' +
+            '.hdr-brand { display:flex; align-items:center; gap:12px; } .hdr-div { width:2px; height:44px; background:rgba(251,191,36,0.55); } .sub { font-size: 11.5px; color: #dbeafe; margin-top: 2px; }' +
+            '.meta { display:flex; justify-content:space-between; font-size: 12.5px; font-weight:700; padding: 8px 2px; }' +
+            'table { width:100%; border-collapse:collapse; font-size: 13.5px; }' +
+            'thead { display:table-header-group; } tr { break-inside:avoid; page-break-inside:avoid; }' +
+            'th, td { border:1px solid #475569; padding: 7.5px 9px; line-height:1.35; }' +
+            'th { background:#01224e; color:#fff; font-size: 12px; text-transform:uppercase; }' +
             'tr:nth-child(even) td { background:#f8fafc; }' +
-            '.ftr { margin-top: 16px; display:flex; justify-content:space-between; font-size: 9.5px; font-weight:700; }' +
+            '.ftr { margin-top: 18px; display:flex; justify-content:space-between; font-size: 12px; font-weight:700; }' +
             '@media print { .nopr { display:none; } }' +
             '</style></head><body>' +
-            '<div class="nopr" style="text-align:right;padding:6px;"><button onclick="window.print()" style="background:#01224e;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:700;cursor:pointer;">Print Daily Sheet (A4)</button></div>' +
-            '<div class="hdr"><div><h1>ABHYAS COACHING CENTRE</h1><div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div></div><div style="text-align:right;font-size:9.5px;font-weight:700;color:#fde68a;">DAILY ATTENDANCE SHEET<br>' + esc(formatDate(selectedDate)) + ' (' + esc(getDayName(selectedDate)) + ')</div></div>' +
+            '<div class="nopr" style="text-align:right;padding:8px;"><button onclick="window.print()" style="background:#01224e;color:#fde68a;border:none;padding:8px 16px;border-radius:6px;font-weight:800;font-size:13px;cursor:pointer;">Print Daily Sheet (A4)</button></div>' +
+            '<div class="hdr"><div class="hdr-brand">' + getPrintLogoHtml(48) + '<div class="hdr-div"></div><div>' + getPrintBrandTitleHtml(20) + '<div class="sub">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div></div></div><div style="text-align:right;font-size:11.5px;font-weight:800;color:#fde68a;">DAILY ATTENDANCE SHEET<br>' + esc(formatDateWithDay(selectedDate)) + '</div></div>' +
+            getPrintContactStripHtml('4px', '10.2px') +
             '<div class="meta"><span>Class: ' + esc(cls) + (bf !== 'all' ? ' · ' + esc(bf === '__none__' ? 'No Batch' : bf) : '') + '</span><span>Total: ' + list.length + '  |  P: ' + p + '  |  A: ' + a + '  |  L: ' + l + '  |  Unmarked: ' + u + '</span></div>' +
             '<table><thead><tr><th>Roll</th><th>Student Name</th><th>Father&apos;s Name</th><th>Phone</th><th>Status</th><th>Reason / Note</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-            '<div class="ftr"><span>Session 2026–27</span><span>' + esc(getSignatoryLabel()) + ': ______________________</span></div>' +
+            '<div class="ftr"><span>Session ' + esc(getActiveSessionLabel()) + '</span><span>Director Signature: ______________________</span></div>' +
             '</body></html>';
 
           const w = window.open('', '_blank');
@@ -6315,8 +6739,311 @@ const _allLeft = state.students.filter((s) => s.left);
       const _curYm = selectedDate.slice(0, 7);
       document.getElementById('monthPicker').value = _curYm;
       document.getElementById('monthPickerDisplay').textContent = formatMonth(_curYm);
-      document.getElementById('attDateDisplay').textContent = formatDate(selectedDate);
-      document.getElementById('dailyDateDisplay').textContent = formatDate(selectedDate);
+      setDateDisplayEl(document.getElementById('attDateDisplay'), selectedDate, false);
+      setDateDisplayEl(document.getElementById('dailyDateDisplay'), selectedDate, false);
+
+      // === Session Switcher & 1-Click Carry-Forward ===
+      function syncSessionHeaderLabel() {
+        const lbl = document.getElementById('hdrSessionLabel');
+        if (lbl) lbl.textContent = getActiveSessionLabel();
+        const smLbl = document.getElementById('smActiveLabel');
+        if (smLbl) smLbl.textContent = getActiveSessionLabel();
+      }
+
+      function suggestNextSession(cur) {
+        const m = String(cur || '').match(/^(\d{4})[^\d]+(\d{2,4})$/);
+        if (m) {
+          const y1 = parseInt(m[1], 10) + 1;
+          const y2 = m[2].length === 2 ? String((parseInt(m[2], 10) + 1) % 100).padStart(2, '0') : String(parseInt(m[2], 10) + 1);
+          return y1 + '–' + y2;
+        }
+        return '2027–28';
+      }
+
+      function switchToSession(sessionName) {
+        const target = String(sessionName || '').trim();
+        if (!target) return;
+        syncActiveSessionSnapshot();
+        if (!state.sessions || !state.sessions[target]) {
+          showToast('Session not found: ' + target);
+          return;
+        }
+        const snap = state.sessions[target];
+        state.activeSession = target;
+        state.students = Array.isArray(snap.students) ? snap.students : [];
+        state.attendance = (snap.attendance && typeof snap.attendance === 'object') ? snap.attendance : {};
+        state.holidays = (snap.holidays && typeof snap.holidays === 'object') ? snap.holidays : {};
+        state.callLogs = (snap.callLogs && typeof snap.callLogs === 'object') ? snap.callLogs : {};
+        state.reasonLogs = (snap.reasonLogs && typeof snap.reasonLogs === 'object') ? snap.reasonLogs : {};
+        state.noticeHistory = Array.isArray(snap.noticeHistory) ? snap.noticeHistory : [];
+        state.trash = Array.isArray(snap.trash) ? snap.trash : [];
+        saveState();
+        syncSessionHeaderLabel();
+        populateClassSelects();
+        renderMarkTab();
+        if (typeof renderDailyTab === 'function') renderDailyTab();
+        if (typeof renderMonthlyTab === 'function') renderMonthlyTab();
+        renderSessionList();
+        showToast('Switched to Session ' + target + ' (' + state.students.length + ' students)');
+      }
+
+      let _pendingDeleteSession = null;
+
+      function deleteSession(sessionName) {
+        const target = String(sessionName || '').trim();
+        if (!target || !state.sessions || !state.sessions[target]) {
+          _pendingDeleteSession = null;
+          showToast('Session not found: ' + target);
+          renderSessionList();
+          return;
+        }
+        const keys = Object.keys(state.sessions);
+        if (keys.length <= 1) {
+          _pendingDeleteSession = null;
+          showToast('Cannot delete the only remaining session.');
+          renderSessionList();
+          return;
+        }
+        if (target === getActiveSessionLabel()) {
+          _pendingDeleteSession = null;
+          showToast('Please switch to another session before deleting ' + target + '.');
+          renderSessionList();
+          return;
+        }
+        _pendingDeleteSession = null;
+        delete state.sessions[target];
+        saveState();
+        renderSessionList();
+        showToast('Deleted session ' + target + '!');
+      }
+
+      function renderSessionList() {
+        syncActiveSessionSnapshot();
+        const box = document.getElementById('sessionListContainer');
+        if (!box) return;
+        const active = getActiveSessionLabel();
+        const keys = Object.keys(state.sessions || {}).sort();
+        box.innerHTML = keys.map((k) => {
+          const sn = state.sessions[k] || {};
+          const stArr = Array.isArray(sn.students) ? sn.students : [];
+          const actCnt = stArr.filter((x) => !x.left).length;
+          const isCur = k === active;
+          const canDel = !isCur && keys.length > 1;
+          const isPending = !isCur && _pendingDeleteSession === k;
+          let actionsHtml = '';
+          if (isCur) {
+            actionsHtml = '<span class="text-[11px] font-extrabold text-emerald-700 shrink-0">Current</span>';
+          } else if (isPending) {
+            actionsHtml = '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" data-confirm-del-session="' + escapeHtml(k) + '" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs">Yes, Delete</button>' +
+              '<button type="button" data-cancel-del-session="1" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-bold">Cancel</button>' +
+            '</div>';
+          } else {
+            actionsHtml = '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" data-sw-session="' + escapeHtml(k) + '" class="px-2.5 py-1.5 rounded-lg bg-[#01224e] hover:bg-blue-900 text-white text-xs font-bold">Switch</button>' +
+              (canDel ? '<button type="button" data-del-session="' + escapeHtml(k) + '" title="Delete session" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold">Delete</button>' : '') +
+            '</div>';
+          }
+          return '<div class="rounded-lg border px-3 py-2 ' + (isPending ? 'bg-rose-50/70 border-rose-300' : (isCur ? 'bg-amber-50 border-amber-400' : 'bg-white border-slate-200')) + '">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="font-extrabold text-slate-900">' + escapeHtml(k) + (isCur ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-[#01224e] text-amber-300 text-[10px]">ACTIVE</span>' : '') + '</div>' +
+                '<div class="text-[11px] text-slate-600">Active Students: <b>' + actCnt + '</b> · Total Records: ' + stArr.length + '</div>' +
+              '</div>' +
+              actionsHtml +
+            '</div>' +
+            (isPending ? '<div class="mt-1.5 text-[11px] font-bold text-rose-700">Delete "' + escapeHtml(k) + '" permanently (' + stArr.length + ' students &amp; attendance)?</div>' : '') +
+          '</div>';
+        }).join('');
+        box.querySelectorAll('button[data-sw-session]').forEach((b) => {
+          b.addEventListener('click', () => {
+            _pendingDeleteSession = null;
+            switchToSession(b.getAttribute('data-sw-session'));
+          });
+        });
+        box.querySelectorAll('button[data-del-session]').forEach((b) => {
+          b.addEventListener('click', () => {
+            _pendingDeleteSession = b.getAttribute('data-del-session');
+            renderSessionList();
+          });
+        });
+        box.querySelectorAll('button[data-confirm-del-session]').forEach((b) => {
+          b.addEventListener('click', () => {
+            deleteSession(b.getAttribute('data-confirm-del-session'));
+          });
+        });
+        box.querySelectorAll('button[data-cancel-del-session]').forEach((b) => {
+          b.addEventListener('click', () => {
+            _pendingDeleteSession = null;
+            renderSessionList();
+          });
+        });
+        syncSessionHeaderLabel();
+      }
+
+      (function initSessionModal() {
+        const modal = document.getElementById('sessionModal');
+        const openBtn = document.getElementById('btnSessionModal');
+        const closeBtn = document.getElementById('btnCloseSessionModal');
+        const createBtn = document.getElementById('btnCreateSession');
+        const inp = document.getElementById('newSessionInput');
+        if (!modal || !openBtn) return;
+
+        openBtn.addEventListener('click', () => {
+          renderSessionList();
+          if (inp) inp.value = suggestNextSession(getActiveSessionLabel());
+          modal.classList.remove('hidden');
+        });
+        if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+
+        if (createBtn) {
+          createBtn.addEventListener('click', () => {
+            const name = (inp ? inp.value : '').trim();
+            if (!name) { showToast('Please enter a session name (e.g. 2027–28).'); return; }
+            syncActiveSessionSnapshot();
+            if (state.sessions[name]) {
+              switchToSession(name);
+              modal.classList.add('hidden');
+              return;
+            }
+            const modeEl = document.querySelector('input[name="newSessionMode"]:checked');
+            const mode = modeEl ? modeEl.value : 'carry';
+            let carried = [];
+            if (mode === 'carry') {
+              carried = (state.students || [])
+                .filter((s) => !s.left)
+                .map((s) => Object.assign({}, s, { session: name, phones: Array.isArray(s.phones) ? s.phones.slice() : [] }));
+            }
+            state.sessions[name] = {
+              students: carried,
+              attendance: {},
+              holidays: {},
+              callLogs: {},
+              reasonLogs: {},
+              noticeHistory: [],
+              trash: [],
+              isEmpty: carried.length === 0,
+              updatedAt: Date.now()
+            };
+            state.initialized = true;
+            state.allowEmptyStudents = true;
+            switchToSession(name);
+            modal.classList.add('hidden');
+            if (carried.length === 0) {
+              showToast('Empty session ' + name + ' created (0 students)!');
+            }
+          });
+        }
+      })();
+
+      // === Bulk / Selective Monthly Report (A4) Modal ===
+      (function initBulkMonthlyPrintModal() {
+        const modal = document.getElementById('bulkMonthlyPrintModal');
+        const openBtn = document.getElementById('btnBulkMonthlyPrint');
+        const closeBtn = document.getElementById('btnCloseBulkMonthlyModal');
+        const listEl = document.getElementById('bmpStudentList');
+        const searchEl = document.getElementById('bmpSearchInput');
+        const selAllBtn = document.getElementById('btnBmpSelectAll');
+        const clearBtn = document.getElementById('btnBmpClearAll');
+        const printSelBtn = document.getElementById('btnBmpPrintSelected');
+        const printAllBtn = document.getElementById('btnBmpPrintWholeClass');
+        const subEl = document.getElementById('bmpSubtitle');
+        if (!modal || !openBtn || !listEl) return;
+
+        let selectedRolls = new Set();
+        let currentPool = [];
+
+        function updateCounts() {
+          const selCnt = selectedRolls.size;
+          const allCnt = currentPool.length;
+          const c1 = document.getElementById('bmpSelectedCount');
+          const c2 = document.getElementById('bmpBtnSelCnt');
+          const c3 = document.getElementById('bmpBtnAllCnt');
+          if (c1) c1.textContent = String(selCnt);
+          if (c2) c2.textContent = String(selCnt);
+          if (c3) c3.textContent = String(allCnt);
+        }
+
+        function renderList() {
+          const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+          const filtered = currentPool.filter((s) => {
+            if (!q) return true;
+            return (s.name || '').toLowerCase().includes(q) || (s.roll || '').toLowerCase().includes(q) || (s.father || '').toLowerCase().includes(q);
+          });
+          if (!filtered.length) {
+            listEl.innerHTML = '<div class="p-4 text-center text-xs text-slate-500 font-semibold">No matching students found.</div>';
+            updateCounts();
+            return;
+          }
+          listEl.innerHTML = filtered.map((s) => {
+            const chk = selectedRolls.has(s.roll) ? ' checked' : '';
+            return '<label class="flex items-center gap-3 px-3 py-2.5 hover:bg-blue-50/60 cursor-pointer">' +
+              '<input type="checkbox" data-bmp-roll="' + escapeHtml(s.roll) + '"' + chk + ' class="w-4 h-4 accent-[#01224e] shrink-0" />' +
+              getStudentAvatarHtml(s, 'w-8 h-8 text-[11px]', 'border border-slate-300') +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="text-xs sm:text-sm font-bold text-slate-900 truncate">' + escapeHtml(s.name) + '</div>' +
+                '<div class="text-[11px] text-slate-500 truncate">' + escapeHtml(s.roll) + (s.father ? ' · F: ' + escapeHtml(s.father) : '') + '</div>' +
+              '</div>' +
+            '</label>';
+          }).join('');
+          listEl.querySelectorAll('input[data-bmp-roll]').forEach((cb) => {
+            cb.addEventListener('change', () => {
+              const r = cb.getAttribute('data-bmp-roll');
+              if (cb.checked) selectedRolls.add(r);
+              else selectedRolls.delete(r);
+              updateCounts();
+            });
+          });
+          updateCounts();
+        }
+
+        openBtn.addEventListener('click', () => {
+          const cls = document.getElementById('monthlyClass').value;
+          const ym = document.getElementById('monthPicker').value || '2026-12';
+          const bf = (document.getElementById('monthlyBatchFilter') || {}).value || 'all';
+          currentPool = state.students
+            .filter((s) => s.className === cls && !s.left && (bf === 'all' || (s.batch || '').trim() === bf))
+            .slice()
+            .sort((a, b) => (a.sr || 999) - (b.sr || 999));
+          selectedRolls = new Set();
+          if (searchEl) searchEl.value = '';
+          if (subEl) subEl.textContent = cls + ' · ' + formatMonth(ym) + ' · 1 Student Per A4 Page';
+          renderList();
+          modal.classList.remove('hidden');
+        });
+
+        if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+        if (searchEl) searchEl.addEventListener('input', renderList);
+        if (selAllBtn) selAllBtn.addEventListener('click', () => {
+          const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+          currentPool.forEach((s) => {
+            if (!q || (s.name || '').toLowerCase().includes(q) || (s.roll || '').toLowerCase().includes(q) || (s.father || '').toLowerCase().includes(q)) {
+              selectedRolls.add(s.roll);
+            }
+          });
+          renderList();
+        });
+        if (clearBtn) clearBtn.addEventListener('click', () => { selectedRolls.clear(); renderList(); });
+        if (printSelBtn) printSelBtn.addEventListener('click', () => {
+          const ym = document.getElementById('monthPicker').value || '2026-12';
+          const cls = document.getElementById('monthlyClass').value;
+          const arr = currentPool.filter((s) => selectedRolls.has(s.roll));
+          if (!arr.length) { showToast('Please select at least 1 student first.'); return; }
+          modal.classList.add('hidden');
+          printMultipleStudentsMonthlyPdf(arr, ym, cls + ' - Selected Students (' + arr.length + ') - ' + formatMonth(ym));
+        });
+        if (printAllBtn) printAllBtn.addEventListener('click', () => {
+          const ym = document.getElementById('monthPicker').value || '2026-12';
+          const cls = document.getElementById('monthlyClass').value;
+          if (!currentPool.length) { showToast('No active students in this class.'); return; }
+          modal.classList.add('hidden');
+          printMultipleStudentsMonthlyPdf(currentPool, ym, cls + ' - Whole Class (' + currentPool.length + ') - ' + formatMonth(ym));
+        });
+      })();
+
+      syncSessionHeaderLabel();
       populateClassSelects();
       renderMarkTab();
 
@@ -6330,10 +7057,10 @@ const _allLeft = state.students.filter((s) => s.left);
           const nowYm = nowIso.slice(0, 7);
           document.getElementById('attDate').value = nowIso;
           document.getElementById('dailyDatePicker').value = nowIso;
-          document.getElementById('attDateDisplay').textContent = formatDate(nowIso);
-          document.getElementById('dailyDateDisplay').textContent = formatDate(nowIso);
+          setDateDisplayEl(document.getElementById('attDateDisplay'), nowIso, false);
+          setDateDisplayEl(document.getElementById('dailyDateDisplay'), nowIso, false);
           const _hD = document.getElementById('hdrDateDisplay');
-          if (_hD) _hD.textContent = formatDate(nowIso);
+          if (_hD) setDateDisplayEl(_hD, nowIso, true);
           const _hI = document.getElementById('hdrDateInput');
           if (_hI) _hI.value = nowIso;
           document.getElementById('monthPicker').value = nowYm;
@@ -6455,7 +7182,11 @@ const _allLeft = state.students.filter((s) => s.left);
             msgLang: (parsed.msgLang === 'hi' || parsed.msgLang === 'eng') ? parsed.msgLang : 'en',
             photos: (parsed.photos && typeof parsed.photos === 'object') ? parsed.photos : {},
             lockPastDates: parsed.lockPastDates !== false,
-            students: Array.isArray(parsed.students) && parsed.students.length ? parsed.students : STUDENTS.slice()
+            activeSession: (typeof parsed.activeSession === 'string' && parsed.activeSession.trim()) ? parsed.activeSession.trim() : '2026–27',
+            initialized: true,
+            allowEmptyStudents: true,
+            sessions: normalizeSessionsMap(parsed.sessions),
+            students: resolveStudentsList(parsed)
           };
         }
 
@@ -6472,6 +7203,7 @@ const _allLeft = state.students.filter((s) => s.left);
           }
           if (typeof syncPastLockBtn === 'function') syncPastLockBtn();
           if (typeof syncMsgLangBtn === 'function') syncMsgLangBtn();
+          if (typeof syncSessionHeaderLabel === 'function') syncSessionHeaderLabel();
           if (typeof populateClassSelects === 'function') populateClassSelects();
           if (typeof renderMarkTab === 'function') renderMarkTab();
           if (typeof renderDailyTab === 'function') renderDailyTab();
