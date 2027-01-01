@@ -3695,10 +3695,13 @@ const urgentBox = document.getElementById('urgentFollowupBox');
             function getPrintContactStripHtml(padV, fsPx) {
               const pv = padV || '4px';
               const fs = fsPx || '10.2px';
-              return '<div style="background:#001a3d;border-top:1px solid rgba(251,191,36,0.45);border-bottom:4px solid #f59e0b;color:#f8fafc;padding:' + pv + ' 14px;font-size:' + fs + ';text-align:center;font-weight:700;letter-spacing:0.2px;line-height:1.3;">' +
-                '<span style="color:#fbbf24;">Director:</span> <b>M.K. YADAV</b> (M.Sc., B.Ed., CTET, STET) · Mob: <b style="color:#fde68a;">8873754760</b>' +
-                ' &nbsp;&nbsp;|&nbsp;&nbsp; ' +
-                '<span style="color:#fbbf24;">Founder &amp; Exam. Controller:</span> <b>S.K. KAPAR</b> (M.Sc., M.Ed., CTET, STET) · Mob: <b style="color:#fde68a;">9525823689</b>' +
+              return '<div style="position:relative;overflow:hidden;background:#001a3d;border-top:1px solid #fbbf24;border-bottom:4px solid #f59e0b;color:#f8fafc;padding:' + pv + ' 12px;font-size:' + fs + ';text-align:center;font-weight:700;letter-spacing:0.15px;line-height:1.35;">' +
+                '<svg preserveAspectRatio="none" viewBox="0 0 100 10" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="10" fill="#001a3d"/></svg>' +
+                '<div style="position:relative;z-index:1;">' +
+                  '<span style="color:#fbbf24;">Director:</span> <b>M.K. YADAV</b> (M.Sc., B.Ed., CTET, STET) · Mob: <b style="color:#fde68a;">8873754760</b>' +
+                  ' &nbsp;&nbsp;|&nbsp;&nbsp; ' +
+                  '<span style="color:#fbbf24;">Founder &amp; Exam. Controller:</span> <b>S.K. KAPAR</b> (M.Sc., M.Ed., CTET, STET) · Mob: <b style="color:#fde68a;">9525823689</b>' +
+                '</div>' +
               '</div>';
             }
 
@@ -4195,32 +4198,32 @@ const urgentBox = document.getElementById('urgentFollowupBox');
             '<td style="white-space:nowrap;font-weight:700;">' + esc(s.roll) + '</td>' +
             '<td style="font-weight:700;">' + esc(s.name) + '</td>' +
             '<td>' + esc(s.father || '—') + '</td>' +
-            '<td style="white-space:nowrap;">' + esc(pArr.length ? pArr.join(' / ') : '—') + '</td>' +
+            '<td style="font-size:10.3px;">' + esc(pArr.length ? pArr.join(' / ') : '—') + '</td>' +
             '<td>' + esc(s.address || '—') + '</td>' +
           '</tr>';
         }).join('');
         const docHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(cls) + ' - Contact Directory</title>' +
           '<style>' +
-          '@page { size: A4 portrait; margin: 10mm; }* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; } @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; } html, body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } } ' +
+          '@page { size: A4 portrait; margin: 7mm 6mm; }* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; } @media print { * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; } html, body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } } ' +
           'body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; }' +
-          '.hdr { background: #01224e; color: #fff; padding: 12px 16px 9px; border-radius: 6px 6px 0 0; display:flex; justify-content:space-between; align-items:center; gap:12px; }' +
+          '.hdr { position:relative; overflow:hidden; background: #01224e; color: #fff; padding: 11px 14px 9px; border-radius: 6px 6px 0 0; display:flex; justify-content:space-between; align-items:center; gap:10px; }' +
           '.hdr-brand { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }' +
           '.hdr-div { width:2px; height:44px; background:rgba(251,191,36,0.55); flex-shrink:0; }' +
           '.sub { font-size:11.5px; color:#dbeafe; margin-top:2px; }' +
-          '.tag { background:#fbbf24; color:#01224e; padding:7px 12px; border-radius:6px; font-weight:900; font-size:11.5px; text-transform:uppercase; text-align:center; white-space:nowrap; }' +
+          '.tag { position:relative; overflow:hidden; background:#fbbf24; color:#01224e; padding:7px 10px; border-radius:6px; font-weight:900; font-size:10.5px; text-transform:uppercase; text-align:center; white-space:nowrap; flex-shrink:0; }' +
           '.meta { font-size:13px; font-weight:700; color:#334155; padding:8px 2px; display:flex; justify-content:space-between; }' +
-          'table { width:100%; border-collapse:collapse; font-size:13.5px; }' +
+          'table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:10.8px; }' +
           'thead { display:table-header-group; } tr { break-inside:avoid; page-break-inside:avoid; }' +
-          'th { background:#01224e; color:#fff; padding:7.5px 8px; border:1px solid #01224e; text-align:left; font-size:12px; text-transform:uppercase; }' +
-          'td { padding:7.5px 8px; border:1px solid #94a3b8; vertical-align:top; line-height:1.35; }' +
+          'th { background:#dbeafe; color:#01224e; padding:6px 5px; border:1px solid #01224e; border-top:2px solid #01224e; border-bottom:2px solid #01224e; text-align:left; font-size:10px; font-weight:900; text-transform:uppercase; }' +
+          'td { padding:6px 5px; border:1px solid #94a3b8; vertical-align:top; line-height:1.3; word-wrap:break-word; overflow-wrap:break-word; }' +
           'tr:nth-child(even) td { background:#f8fafc; }' +
           '.ftr { margin-top:16px; display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#334155; }' +
           '</style></head><body>' +
-          '<div class="hdr"><div class="hdr-brand">' + getPrintLogoHtml(48) + '<div class="hdr-div"></div><div>' + getPrintBrandTitleHtml(20) + '<div class="sub">New Market, Bochahan, Muzaffarpur, Bihar &#8211; 843103 &#183; Session: ' + esc(getActiveSessionLabel()) + '</div></div></div>' +
-          '<div class="tag">Contact Directory<br>' + esc(cls) + '</div></div>' +
+          '<div class="hdr">' + '<svg preserveAspectRatio="none" viewBox="0 0 100 10" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="10" fill="#01224e"/></svg>' + '<div class="hdr-brand" style="position:relative;z-index:1;">' + getPrintLogoHtml(48) + '<div class="hdr-div"></div><div>' + getPrintBrandTitleHtml(20) + '<div class="sub">New Market, Bochahan, Muzaffarpur, Bihar &#8211; 843103 &#183; Session: ' + esc(getActiveSessionLabel()) + '</div></div></div>' +
+          '<div class="tag" style="position:relative;z-index:1;">' + '<svg preserveAspectRatio="none" viewBox="0 0 100 10" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="10" fill="#fbbf24"/></svg>' + '<span style="position:relative;z-index:1;">Contact Directory<br>' + esc(cls) + '</span></div></div>' +
           getPrintContactStripHtml('4px', '10px') +
           '<div class="meta"><span>Active Students: ' + students.length + '</span><span>Date: ' + esc(formatDateWithDay(selectedDate)) + '</span></div>' +
-          '<table><thead><tr><th style="width:34px;text-align:center;">Sr.</th><th style="width:82px;">Roll No.</th><th>Student Name</th><th>Father&#39;s Name</th><th style="width:142px;">Mobile No(s)</th><th>Address</th></tr></thead>' +
+          '<table><thead><tr><th style="width:5%;text-align:center;">Sr.</th><th style="width:12%;">Roll No.</th><th style="width:22%;">Student Name</th><th style="width:19%;">Father&#39;s Name</th><th style="width:24%;">Mobile No(s)</th><th style="width:18%;">Address</th></tr></thead>' +
           '<tbody>' + (rowsHtml || '<tr><td colspan="6" style="text-align:center;padding:12px;">No active students in this class.</td></tr>') + '</tbody></table>' +
           '<div class="ftr"><span>Session ' + esc(getActiveSessionLabel()) + '</span><span>Director Signature: ______________________</span></div>' +
           '<script>window.onload=function(){window.print();};</' + 'script></body></html>';
@@ -4586,7 +4589,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
           'body { font-family: Arial, sans-serif; margin: 0; background: #fff; color: #0f172a; }' +
           '.outer { border: 4.5px solid #01224e; border-radius: 5px; overflow: hidden; height: 198mm; display:flex; flex-direction:column; background: linear-gradient(180deg, #fffdf6 0%, #ffffff 50%, #fffdf6 100%); position:relative; }' +
           '.gold-frame { position:absolute; top:5px; right:5px; bottom:5px; left:5px; border: 2px solid #d97706; border-radius:3px; pointer-events:none; }' +
-          '.top-band { background: #01224e; color: #fff; padding: 9px 26px 7px; display:flex; align-items:center; justify-content:space-between; gap:14px; position:relative; }' +
+          '.top-band { background: #01224e; color: #fff; padding: 9px 26px 7px; display:flex; align-items:center; justify-content:space-between; gap:14px; position:relative; overflow:hidden; }' +
           '.t-div { width:2px; height:62px; background:rgba(255,255,255,0.45); flex-shrink:0; }' +
           '.top-center { flex:1; text-align:center; }' +
           '.addr { font-size: 13px; color: #f1f5f9; margin-top: 3px; font-weight: 700; }' +
@@ -4595,7 +4598,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
           '.medal-abs { position:absolute; left: 26px; top: 4px; }' +
           '.mo-row { display:flex; align-items:center; justify-content:center; gap: 12px; margin-top: -15px; }' +
           '.mo-line { width: 64px; height: 2px; background: #92400e; }' +
-          '.mo-pill { background: linear-gradient(180deg,#fef08a 0%,#f59e0b 100%); color:#01224e; font-size: 14px; font-weight: 900; padding: 4px 28px; border-radius: 6px; border: 1.5px solid #92400e; white-space: nowrap; }' +
+          '.mo-pill { position:relative; overflow:hidden; background: linear-gradient(180deg,#fef08a 0%,#f59e0b 100%); color:#01224e; font-size: 14px; font-weight: 900; padding: 4px 28px; border-radius: 6px; border: 1.5px solid #92400e; white-space: nowrap; }' +
           '.sub { font-family: Georgia, serif; font-size: 15.5px; color:#0f172a; font-style: italic; margin-top: 1px; }' +
           '.photo-row { display:flex; align-items:center; justify-content:center; gap: 8px; }' +
           '.stars3 { color:#d97706; font-size: 15px; letter-spacing: 8px; margin-top: -4px; }' +
@@ -4608,7 +4611,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
           '.kc-inner { display:flex; align-items:center; justify-content:center; gap: 9px; }' +
           '.kc-lbl { font-size: 10px; font-weight: 800; color:#475569; text-transform:uppercase; }' +
           '.kc-val { font-size: 19px; font-weight: 900; color:#01224e; line-height:1.1; }' +
-          '.keep-pill { background:linear-gradient(180deg,#fef3c7 0%,#fde68a 100%); border: 1.5px solid #f59e0b; color:#01224e; font-size: 12.2px; font-weight: 800; padding: 4px 32px; border-radius: 999px; white-space: nowrap; }' +
+          '.keep-pill { position:relative; overflow:hidden; background:linear-gradient(180deg,#fef3c7 0%,#fde68a 100%); border: 1.5px solid #f59e0b; color:#01224e; font-size: 12.2px; font-weight: 800; padding: 4px 32px; border-radius: 999px; white-space: nowrap; }' +
           '.footer { width: 100%; border-collapse: collapse; margin-bottom: 2px; }' +
           '.footer td { vertical-align: bottom; }' +
           '.f-left { width: 32%; text-align:left; font-size: 11.5px; color:#1e293b; line-height: 1.35; padding-left: 48px; }' +
@@ -4624,16 +4627,17 @@ const urgentBox = document.getElementById('urgentFollowupBox');
           '<div class="outer">' +
             '<div class="gold-frame"></div>' + botLeftSvg + botRightSvg +
             '<div class="top-band">' +
-              getPrintLogoHtml(74) +
-              '<div class="t-div"></div>' +
-              '<div class="top-center">' + getPrintBrandTitleHtml(34) + '<div class="addr">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div><div class="motto">Discipline ➜ Hard Work ➜ Process ➜ Success</div></div>' +
-              '<div class="t-div"></div>' +
-              sessWreath +
+              '<svg preserveAspectRatio="none" viewBox="0 0 100 10" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="10" fill="#01224e"/></svg>' +
+              '<div style="position:relative;z-index:1;flex-shrink:0;">' + getPrintLogoHtml(74) + '</div>' +
+              '<div class="t-div" style="position:relative;z-index:1;"></div>' +
+              '<div class="top-center" style="position:relative;z-index:1;">' + getPrintBrandTitleHtml(34) + '<div class="addr">New Market, Bochahan, Muzaffarpur, Bihar – 843103</div><div class="motto">Discipline ➜ Hard Work ➜ Process ➜ Success</div></div>' +
+              '<div class="t-div" style="position:relative;z-index:1;"></div>' +
+              '<div style="position:relative;z-index:1;flex-shrink:0;">' + sessWreath + '</div>' +
             '</div>' +
             '<div>' + getPrintContactStripHtml('4px', '10.2px') + topWaveSvg + '</div>' +
             '<div class="body-area">' +
               '<div class="medal-abs">' + trophyMedalSvg + '</div>' +
-              '<div style="display:flex;flex-direction:column;align-items:center;">' + ribbonBannerSvg + '<div class="mo-row"><div class="mo-line"></div><div class="mo-pill">' + esc(mLabel) + '</div><div class="mo-line"></div></div></div>' +
+              '<div style="display:flex;flex-direction:column;align-items:center;">' + ribbonBannerSvg + '<div class="mo-row"><div class="mo-line"></div><div class="mo-pill"><svg preserveAspectRatio="none" viewBox="0 0 100 10" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="10" fill="#fbbf24"/></svg><span style="position:relative;z-index:1;">' + esc(mLabel) + '</span></div><div class="mo-line"></div></div></div>' +
               '<div class="sub">This Certificate of Appreciation is proudly presented to</div>' +
               '<div class="photo-row">' + laurelL + getPrintAvatarBoxHtml(s, 126, '#d97706') + laurelR + '</div>' +
               '<div class="stars3">★ ★ ★</div>' +
@@ -4646,7 +4650,7 @@ const urgentBox = document.getElementById('urgentFollowupBox');
                 '<td class="kpi-card kc-a"><div class="kc-inner">' + xIcon + '<div><div class="kc-lbl">Absent</div><div class="kc-val" style="color:#b91c1c;">' + aCnt + '</div></div></div></td>' +
                 '<td class="kpi-card kc-pct"><div class="kc-inner">' + pctIcon + '<div><div class="kc-lbl">Attendance</div><div class="kc-val" style="color:#b45309;">' + pct + '</div></div></div></td>' +
               '</tr></table>' +
-              '<div class="keep-pill">★ Keep up the good work! ★</div>' +
+              '<div class="keep-pill"><svg preserveAspectRatio="none" viewBox="0 0 100 10" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="10" fill="#fde68a"/></svg><span style="position:relative;z-index:1;">★ Keep up the good work! ★</span></div>' +
               '<table class="footer"><tr>' +
                 '<td class="f-left"><div style="display:flex;align-items:center;gap:8px;">' + calIcon + '<div><b>Award Date:</b> ' + esc(formatDateWithDay(selectedDate)) + '<div style="border-top:1px solid #94a3b8;margin-top:2px;padding-top:2px;font-size:10.5px;"><b>Certificate ID:</b> ' + esc(certId) + '</div></div></div></td>' +
                 '<td class="f-center"><div class="seal-flex">' + goldLines + sealSvg + goldLines + '</div></td>' +
